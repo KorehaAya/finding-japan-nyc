@@ -1,0 +1,19 @@
+# Decisions log
+
+Newest first. One line for what, one for why. Change a decision by adding a new row, not by editing an old one.
+
+| Date | Decision | Why |
+|---|---|---|
+| 2026-12-10 | Unclaimed shops get a series "Community stamp": one style, motif from 8–10 category motifs, text drawn by code. Each shop has a motif slot for an AI-drawn motif later. Claimed shops can upload their own. | Few shops will be claimed at launch; text drawn by code never has typos and dates change per visit; AI per-shop motifs cost a few dollars and can come later |
+| 2026-12-10 | Neighborhood stamp sets: Won't. Grouping stamps by neighborhood in the book: Could. | Too close to the "walking routes" Won't; no research support |
+| 2026-12-10 | Find card and Ask the shop show only when a claimed shop is in view | Avoid a feature that looks broken while few shops are claimed |
+| 2026-12-09 | Goshuin stamp: GPS within 500 m (accuracy counted in the user's favor), one per shop per day, location read once, no background tracking. QR, opening hours and limited stamps moved to Could. | Keep v1 simple; city GPS can be off by 50 m+ |
+| 2026-12-09 | Lenient freshness: 0–30 days normal, 31–90 "may have changed", 91–180 "old lead", over 180 hidden | Few leads at launch; label age instead of hiding |
+| 2026-12-09 | Source levels: claimed shop > official > visitor report > social post | Matches how much each source can be trusted |
+| 2026-12-09 | Map is Google Maps JS, not MapLibre | Google terms forbid showing Places content on a non-Google map |
+| 2026-12-09 | Store only `place_id` long term; refresh coordinates within 30 days; fetch name and hours live | Google Places caching terms |
+| 2026-12-09 | Stack: Next.js on Vercel + Supabase + OpenAI via Edge Functions | Keys stay server side; free tiers fit a beta |
+| 2026-12-09 | Claude builds backend and plans; Codex builds frontend | Claude usage is limited; Codex runs on Aya's OpenAI plan |
+| 2026-12-09 | S7 find card and S8 goshuin built for real, not faked | Goshuin is the main hook |
+| 2026-12-09 | Real data only; anything seeded for demos is labeled "Sample data" | Never show invented stock for real shops |
+| Dec 2026 (Submission 2) | Star ratings Won't; tradition spectrum instead | Research: people judge "how Japanese", not stars |

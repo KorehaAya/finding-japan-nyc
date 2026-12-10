@@ -1,6 +1,6 @@
 # Agent instructions (Codex, Claude)
 
-Read `docs/PLAN.md` (architecture, data model, phases) and `docs/PRD.md` (requirements and acceptance criteria) before doing anything.
+Read `docs/PLAN.md` (architecture, data model, phases) and `docs/PRD.md` (requirements and acceptance criteria) before doing anything. Then read `docs/STATUS.md` (what's next) and `CONTRIBUTING.md` (git rules). Frontend: build against the request/response shapes in `docs/API.md`.
 
 ## Rules
 
@@ -12,7 +12,8 @@ Read `docs/PLAN.md` (architecture, data model, phases) and `docs/PRD.md` (requir
 - Never commit `.env*` files except `.env.example`.
 - Do not invent stock or event data about real shops. Demo-only data must be labeled "Sample data" in the UI.
 - Keep components small; put screens in `app/`, shared UI in `components/`, Supabase helpers in `lib/`.
-- After each task: run `npm run build` and `npm run lint`, fix errors, then commit with a clear message.
+- Work on a branch (`codex/<topic>`), one task per PR, following `CONTRIBUTING.md`.
+- After each task: run `npm run build` and `npm run lint`, fix errors, update `docs/STATUS.md`, then open a PR.
 
 ## Division of work
 

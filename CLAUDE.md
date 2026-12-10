@@ -1,6 +1,6 @@
 # Claude instructions
 
-Follow `AGENTS.md` and read `docs/PLAN.md` first.
+Follow `AGENTS.md` and `CONTRIBUTING.md`. Start every session with `docs/STATUS.md`; update it and `docs/DECISIONS.md` before stopping.
 
 Claude's role in this repo: plan, Supabase backend (`supabase/` migrations, RLS, edge functions, discovery pipeline), debugging and review. Codex writes most frontend code.
 
