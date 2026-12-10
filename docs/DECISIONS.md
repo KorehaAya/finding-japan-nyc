@@ -4,6 +4,7 @@ Newest first. One line for what, one for why. Change a decision by adding a new 
 
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-10 | M1 (backend core) approved | Pitch round 3 accepted with cost ceilings and coverage goal |
 | 2026-12-10 | Cost limits: OpenAI hard limit $50/month (+ alert $30); Google ceiling $20/month enforced by daily API quotas, budgets only alert | Aya has $100/month OpenAI credit; Google has no hard spend cap, quotas are the real stop |
 | 2026-12-10 | Coverage: as many places as possible; all obvious ones required (100% of Aya's known list, every chain branch); 30 is only the floor | A guide that misses famous places loses trust on first open |
 | 2026-12-10 | Stamp first, questions after (all skippable) | Asking before the reward loses people at the gate; the stamp is the north star |
