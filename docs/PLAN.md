@@ -79,7 +79,8 @@ Supabase project: **"Aya's Project"**, ref `tnjxxxzwdtcyykrnnmdw`, region us-eas
 profiles        id (= auth.users.id), display_name, role: user | shop_owner | admin
 shops           id, place_id UNIQUE, lat, lng, coords_fetched_at, name_cache?*,
                 category (grocery, stationery, books_manga, anime_games, home_goods,
-                          bakery_sweets, cafe_tea, restaurant, other),
+                          japanese_brand, bakery_sweets, cafe_tea, culture_spot, other),
+                -- v1 scope: no ordinary restaurants; area Manhattan + Brooklyn + Queens
                 tradition (0..1, 0 = traditional, 1 = modern/fusion), tradition_votes,
                 popularity_30d, why_go text[], status: pending | approved | rejected,
                 stamp_motif_path? (overrides category motif), stamp_design_path? (claimed shop's own),
@@ -120,7 +121,8 @@ RLS: public read for approved shops/sightings/events; users write only their own
 
 ## 7. Content pipeline (the DFD "content side", made real)
 
-1. Discover shops with Places Text Search (e.g. "Japanese grocery Manhattan", "anime figure store NYC", "matcha cafe Brooklyn"), dedupe by place_id.
+1. Discover places with Places Text Search, field mask `places.id` only (Text Search Essentials IDs Only = free, unlimited), queries = category × neighborhood across Manhattan, Brooklyn, Queens (e.g. "Japanese grocery East Village", "Japanese garden Brooklyn", "Japanese cultural center Manhattan"). Dedupe by place_id, then Place Details for candidates only.
+   Recall check: Aya lists 20–30 places she knows; target ≥ 90% found.
 2. AI classifies each candidate. Aya approves in `/admin`. Only approved shops show on the map.
 3. Sightings and events come from official pages or posts pasted into `/admin` → AI extracts → Aya approves. Every record keeps its source URL, level and date.
 4. After launch, goshuin answers add `user_report` sightings and update tradition and popularity.

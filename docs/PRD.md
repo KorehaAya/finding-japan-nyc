@@ -13,7 +13,7 @@ Items marked **[Confirm]** are defaults proposed by Claude that Aya still needs 
 
 ## 1. Summary
 
-A guide to Japanese NYC built around a 3D map and a list. People can **browse** what's happening nearby, or **find** the shop that has the exact item they want. When they visit a shop, they collect its **goshuin stamp** by answering three quick questions, and their answers keep the information fresh for the next person.
+A guide to **Japanese attractions in NYC** (shops, cafés, cultural spots and events with a real Japanese feel) on a 3D map. Fans **browse** what's happening nearby and go. When they need one specific item, they can also **find** which shop had it recently. At each place they collect a **goshuin-style stamp** by answering three quick questions, which keeps the guide fresh for the next person.
 
 ## 2. Problem
 
@@ -24,12 +24,14 @@ Research (one interview, one self-ethnography, secondary research) found two kin
 
 **Pain point:** when a familiar NYC shop doesn't have a specific Japanese item, the shopper can't tell which other shop does, so the trip ends in a long search or a substitute.
 
+The product is first a guide for going out to Japanese places and events, because that is how most trips start and what Japan fans enjoy. The specific-item problem is solved inside it, as the Find mode.
+
 ## 3. Goals and non-goals
 
 **Goals**
-1. Help someone pick one shop worth the trip for a specific item, with a clear source and date for every lead.
-2. Make browsing Japanese NYC fun enough that people open the app without a goal.
-3. Keep data fresh through visits (goshuin stamps) and claimed shops, not through editors alone.
+1. Help Japan fans discover Japanese attractions in NYC worth a visit (shops, cafés, cultural spots, events), and actually go.
+2. When they need a specific item, help them pick one shop worth the trip, with a source and date for every lead.
+3. Keep the guide fresh through visits (stamps) and claimed shops, not through editors alone.
 
 **Non-goals (v1)**
 In-app shopping · live stock from store systems · restock alerts · neighborhood walking routes · star ratings and long reviews.
@@ -50,6 +52,8 @@ In-app shopping · live stock from store systems · restock alerts · neighborho
 | Should (built for real in this version) | Find card / Ask the shop · Shop claim + shop inbox · Compare two shops | S6, S7, inbox |
 | Could | Saved / "on my way" list · Photo search · JAN barcode scan · Seasonal calendar · AI motif per shop · Stamps grouped by neighborhood in the book | — |
 | Won't | See non-goals · Neighborhood stamp sets | — |
+
+**Places in v1:** Japanese shops (groceries, stationery, books and manga, anime and games, home goods), Japanese-brand chains (Muji, Daiso, Uniqlo), tea, sweets and bakeries, cultural spots (cultural centers, museums, gardens, galleries), and events. Ordinary restaurants are out for v1 (too many to review; Google and Yelp cover them; the guide is about culture and experiences, not meals). **Area:** Manhattan, Brooklyn, Queens.
 
 ## 6. Key flows
 
@@ -278,10 +282,10 @@ North star: **stamps collected per week** (someone went out, reached a shop, lef
 | Goal | KPI | Formula | Beta target |
 |---|---|---|---|
 | North star | Stamps / week | `count(stamp_collected)` per week | Growing |
-| 1 | Search-to-Go rate | `go_tapped` after search ÷ `search_submitted` | ≥ 30% |
-| 1 | Found rate | stamps with found = yes ÷ stamps on item trips | ≥ 60% |
-| 2 | Browse share | sessions with event/category tap and no search ÷ sessions | ≥ 40% |
-| 2 | 7-day return | users with `app_opened` within 7 days of first use | ≥ 25% |
+| 2 | Search-to-Go rate | `go_tapped` after search ÷ `search_submitted` | ≥ 30% |
+| 2 | Found rate | stamps with found = yes ÷ stamps on item trips | ≥ 60% |
+| 1 | Browse share | sessions with event/category tap and no search ÷ sessions | ≥ 40% |
+| 1 | 7-day return | users with `app_opened` within 7 days of first use | ≥ 25% |
 | 3 | Fresh-lead share | shops in results with a lead < 30 days | Rising |
 | 3 | Claimed shops | verified owners | 1–2 (test shops) |
 

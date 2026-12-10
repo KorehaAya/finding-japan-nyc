@@ -4,6 +4,8 @@ Newest first. One line for what, one for why. Change a decision by adding a new 
 
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-10 | Product framing: a guide to Japanese attractions in NYC first (Browse = goal 1); finding a specific item is the Find mode (goal 2) | Aya's intent all along; most trips start as browsing; the item pain point lives inside Find |
+| 2026-12-10 | v1 places: Japanese shops, Japanese-brand chains (Muji, Daiso, Uniqlo), tea/sweets/bakeries, cultural spots, events. No ordinary restaurants. Area: Manhattan, Brooklyn, Queens | Culture and experiences, not meals; restaurants are too many to review and already covered by Google/Yelp |
 | 2026-12-10 | Goshuin stamp + book promoted from Should to Must; north star = stamps collected per week | It is the only v1 source of fresh visitor leads, which the Must list depends on; the only way to measure whether a recommended trip succeeded; works without shop owners; small scope after simplification |
 | 2026-12-10 | KPIs added (search-to-Go, found rate, browse share, 7-day return, fresh-lead share, claimed shops) | Measure the three PRD goals after launch |
 | 2026-12-10 | Unclaimed shops get a series "Community stamp": one style, motif from 8–10 category motifs, text drawn by code. Each shop has a motif slot for an AI-drawn motif later. Claimed shops can upload their own. | Few shops will be claimed at launch; text drawn by code never has typos and dates change per visit; AI per-shop motifs cost a few dollars and can come later |
