@@ -124,7 +124,10 @@ RLS: public read for approved shops/sightings/events; users write only their own
 ## 7. Content pipeline (the DFD "content side", made real)
 
 1. Discover places with Places Text Search, field mask `places.id` only (Text Search Essentials IDs Only = free, unlimited), queries = category × neighborhood across Manhattan, Brooklyn, Queens (e.g. "Japanese grocery East Village", "Japanese garden Brooklyn", "Japanese cultural center Manhattan"). Dedupe by place_id, then Place Details for candidates only.
-   Recall check: Aya lists 20–30 places she knows; target ≥ 90% found.
+   Coverage goal: as many real places as possible, and **all the obvious ones**:
+   - Aya lists 20–30 places she knows → 100% must end up approved (anything discovery misses is added by hand, and the miss is used to add queries).
+   - Brand queries for Japanese chains (Muji, Daiso, Uniqlo, …) return every branch in the three boroughs.
+   - Category × neighborhood grid for the rest. Queries are free (IDs only), so the limit is Aya's review time: AI pre-sorts, high-confidence candidates are bulk-approved.
 2. AI classifies each candidate. Aya approves in `/admin`. Only approved shops show on the map.
 3. Sightings and events come from official pages or posts pasted into `/admin` → AI extracts → Aya approves. Every record keeps its source URL, level and date.
 4. After launch, goshuin answers add `user_report` sightings and update tradition and popularity.
@@ -145,8 +148,8 @@ No invented stock claims about real shops. Anything seeded by hand for demos is 
 - [x] Supabase project, connected (MCP)
 - [x] Vercel account, connected (MCP)
 - [ ] Vercel ↔ GitHub link (Account Settings → Authentication)
-- [ ] Google Cloud: billing on; enable Maps JavaScript API + Places API (New); browser key (HTTP referrer limits) + server key (Places only); Map ID (vector, tilt on); budget alert
-- [ ] OpenAI: project key for this app, monthly spend limit
+- [ ] Google Cloud: billing on; enable Maps JavaScript API + Places API (New); browser key (HTTP referrer limits) + server key (Places only); Map ID (vector, tilt on); **daily request quotas** per API (Claude gives the numbers in M1) so the month can't pass the $20 ceiling; budget alerts at 50/90/100%
+- [ ] OpenAI: project for this app, project key, **hard spend limit $50/month** (Enforce) + alert at $30
 - [ ] Put server keys in Supabase → Edge Functions → Secrets; public keys in Vercel env and `.env.local`
 - [ ] Figma hi-fi for S1, S5, S3 (sets colors and type for the app)
 - [ ] 2–3 beta testers lined up

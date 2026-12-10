@@ -231,7 +231,7 @@ Acceptance:
 - No public profiles or public reviews in v1.
 - Real shops are never shown with invented stock data. Demo data is labeled "Sample data".
 - Google Places content: shown only on the Google map, with attribution; only `place_id` stored long term; coordinates refreshed within 30 days.
-- Cost guards: OpenAI monthly cap, Google budget alert, per-user rate limits on AI search (30/min) and find cards (5/day).
+- Cost guards: OpenAI project hard limit $50/month (on `project_spend_limit_exceeded` don't retry; fall back to keyword search), Google ceiling $20/month via daily API quotas + budget alerts, server-side caching where the terms allow, per-user rate limits on AI search (30/min) and find cards (5/day).
 
 ## 10. Non-functional
 
@@ -245,7 +245,7 @@ Acceptance:
 `app_opened`, `search_submitted`, `tags_edited`, `results_viewed`, `shop_opened`, `go_tapped`, `compare_used`, `find_card_sent`, `find_card_replied`, `collect_tapped`, `stamp_collected`, `stamp_answers_submitted` (which questions answered, found value), `event_opened`. No personal data in events.
 
 ## 11b. Launch plan
-Expect 30–50 approved places, almost none claimed.
+Expect as many approved places as review allows (all the obvious ones, 30 at minimum), almost none claimed.
 - Default Community stamps carry the experience; Aya reviews every shop's stamp before launch.
 - Admin view shows stamp counts per shop; outreach uses them. Custom stamp, limited stamps and find card replies are the reasons to claim.
 - Find card / Ask the shop appear only where a claimed shop exists.

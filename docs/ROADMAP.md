@@ -16,7 +16,7 @@ Dates come once the submission deadline is set. Estimates assume Aya works most 
 
 **Parallel tracks**
 - Figma hi-fi for S1, S5, S3 (Aya) during M1, so Codex styles the UI with it in M2.
-- Content: approve 30–50 places and their Community stamps during M2.
+- Content: approve as many real places as discovery finds and review time allows (all the obvious ones at minimum), plus their Community stamps, during M2.
 
 **Cut line if time runs short:** M2 (all Must features, goshuin included) is the minimum to submit. Then drop M4 in this order: events pipeline → compare → shop claim + find card. Keep M3 and a short M5.
 
@@ -41,8 +41,8 @@ Dates come once the submission deadline is set. Estimates assume Aya works most 
 |---|---|---|---|
 | Claude | Pro plan already paid. M1: 1–2 sessions; bug fixing in M3–M5: 1–2 sessions | $0 extra | Stop at usage limit or turn on usage credits with a cap |
 | Codex | Aya's existing OpenAI/ChatGPT plan | $0 extra | — |
-| OpenAI API | Search tags + shop classification with a small model | A few dollars at most (approximate) | $10/month spend limit |
-| Google Maps Platform | Maps JS + Places, within the monthly free calls per SKU | $0 expected | $20 budget alert |
+| OpenAI API | Search tags + shop classification with a small model | A few dollars at most (approximate); Aya's account has $100/month free API credit | Project **hard** spend limit $50/month (requests get 429 after it) + alert at $30 |
+| Google Maps Platform | Maps JS + Places, within the monthly free calls per SKU | $0 expected | **Ceiling $20/month** via per-API daily request quotas (Maps JS loads, Text Search, Place Details) set with a buffer below it, plus budget alerts at 50/90/100%. Google has no built-in hard spend cap; budgets only alert. |
 | Supabase, Vercel | Free tiers | $0 | — |
 
 ## Decision gates
@@ -51,7 +51,7 @@ Tokens are approved one milestone at a time.
 
 | Gate | Go if | Otherwise |
 |---|---|---|
-| After M1 | Discovery finds 30+ real Japanese places worth approving (shops, cafés, cultural spots); search tags right on 8/10 test queries | Fall back to a hand-picked list; tune the prompt before M2 |
+| After M1 | Discovery covers **all the obvious places** (100% of Aya's known list of 20–30, every NYC branch of the Japanese chains in the three boroughs), with 30+ approved as the floor; search tags right on 8/10 test queries | Fall back to a hand-picked list; tune the prompt before M2 |
 | After M2 | All Must criteria pass on a phone | Fix before any Should feature |
 | After M3 (alpha) | Task 1 (find something Japanese nearby and decide to go) and task 2 (find a shop for an item) succeed without help | Redesign search/list before M4 |
 | Before M4 | At least 4 days left before the deadline | Skip M4, go to beta |
