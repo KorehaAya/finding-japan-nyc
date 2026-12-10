@@ -1,8 +1,8 @@
 # Finding Japan in NYC
 
-A guide to Japanese NYC built around a 3D map and a list.
-Browse what's happening nearby, find the shop that has the exact item you want,
-and collect a goshuin stamp when you visit.
+A guide to Japanese attractions in NYC (shops, cafés, cultural spots, events) on a 3D map.
+Browse what's happening nearby and go, find which shop had a specific item when you need one,
+and collect a goshuin-style stamp at every place you visit.
 
 UX final project (UXing in the Wild). Work in progress.
 

@@ -18,12 +18,12 @@ Claude usage is limited (Pro plan). Start each work session in a **new chat**, p
 
 ## 2. Product in one paragraph
 
-A guide to Japanese NYC built around a 3D map and a list. Two modes, from the research:
+A guide to Japanese attractions in NYC (shops, cafés, cultural spots, events) on a 3D map with a list. Browsing is the main use; Find handles the specific-item pain point from the research:
 
-- **Browse:** no goal yet. Event icons (fireworks, torii, market) on the map lead to events and nearby Japanese shops.
+- **Browse (main):** no goal yet. Event icons (fireworks, torii, market) on the map lead to events and nearby Japanese places worth a visit.
 - **Find:** she knows the kind of place (category chip) or the exact item (search). AI turns her words into detail tags. Matching shops light up; the list shows the last time the item was seen there and the source level.
 
-After a visit she collects the shop's **goshuin stamp** by answering 3 taps. The answers keep the data fresh. Goshuin is the main hook; it must work for real.
+After a visit she collects the place's **goshuin-style stamp** by answering 3 taps. The answers keep the data fresh. Goshuin is the main hook; it must work for real.
 
 Persona: Hana, NYC resident, big fan of Japanese culture.
 

@@ -232,7 +232,7 @@ Acceptance:
 `app_opened`, `search_submitted`, `tags_edited`, `results_viewed`, `shop_opened`, `go_tapped`, `compare_used`, `find_card_sent`, `find_card_replied`, `stamp_collected` (found value), `event_opened`. No personal data in events.
 
 ## 11b. Launch plan
-Expect 30–50 approved shops, almost none claimed.
+Expect 30–50 approved places, almost none claimed.
 - Default Community stamps carry the experience; Aya reviews every shop's stamp before launch.
 - Admin view shows stamp counts per shop; outreach uses them. Custom stamp, limited stamps and find card replies are the reasons to claim.
 - Find card / Ask the shop appear only where a claimed shop exists.
@@ -270,6 +270,7 @@ Run the persona-based script below with Dot (the AI digital twin used for the re
 ### 12.4 Success metrics
 | Metric | Target |
 |---|---|
+| Task 1 success (find something Japanese nearby and decide to go) | ≥ 80% without help |
 | Task 2 success (find a shop for a specific item) | ≥ 80% without help |
 | Time to choose a shop in task 2 | ≤ 60 s |
 | Search tags correct (10 test queries) | ≥ 8 / 10 need no edits |

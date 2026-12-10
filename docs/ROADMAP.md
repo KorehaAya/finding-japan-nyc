@@ -16,7 +16,7 @@ Dates come once the submission deadline is set. Estimates assume Aya works most 
 
 **Parallel tracks**
 - Figma hi-fi for S1, S5, S3 (Aya) during M1, so Codex styles the UI with it in M2.
-- Content: approve 30–50 shops and their Community stamps during M2.
+- Content: approve 30–50 places and their Community stamps during M2.
 
 **Cut line if time runs short:** M2 (all Must features, goshuin included) is the minimum to submit. Then drop M4 in this order: events pipeline → compare → shop claim + find card. Keep M3 and a short M5.
 
@@ -51,7 +51,7 @@ Tokens are approved one milestone at a time.
 
 | Gate | Go if | Otherwise |
 |---|---|---|
-| After M1 | Discovery finds 30+ real Japanese shops worth approving; search tags right on 8/10 test queries | Fall back to a hand-picked shop list; tune the prompt before M2 |
+| After M1 | Discovery finds 30+ real Japanese places worth approving (shops, cafés, cultural spots); search tags right on 8/10 test queries | Fall back to a hand-picked list; tune the prompt before M2 |
 | After M2 | All Must criteria pass on a phone | Fix before any Should feature |
-| After M3 (alpha) | Task 2 (find a shop for an item) succeeds without help | Redesign search/list before M4 |
+| After M3 (alpha) | Task 1 (find something Japanese nearby and decide to go) and task 2 (find a shop for an item) succeed without help | Redesign search/list before M4 |
 | Before M4 | At least 4 days left before the deadline | Skip M4, go to beta |
