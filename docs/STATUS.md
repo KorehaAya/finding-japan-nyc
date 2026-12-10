@@ -6,11 +6,11 @@ Update this file at the end of every work session, so the next session (Aya, Cla
 
 ## Where things stand
 
-Phase: **M0 Setup** (see `docs/PRD.md` §13).
+Phase: **M0 Setup** (see `docs/ROADMAP.md`).
 
 Done:
 - Repo, `README`, `.gitignore`, `.env.example`, `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`
-- `docs/PLAN.md` (architecture, data model), `docs/PRD.md` v1 (requirements, acceptance criteria, QA), `docs/DECISIONS.md`
+- `docs/PLAN.md` (architecture, data model), `docs/PRD.md` v1 (requirements, acceptance criteria, QA), `docs/DECISIONS.md`, `docs/ROADMAP.md`
 - Supabase project created and connected to Claude (MCP); Vercel connected (MCP)
 
 In progress: nothing.

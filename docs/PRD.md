@@ -272,19 +272,9 @@ Run the persona-based script below with Dot (the AI digital twin used for the re
 | Ease rating, tasks 1–5 | average ≥ 5 / 7 |
 | Testers who say they'd collect another stamp | ≥ 2 of 3 |
 
-## 13. Timeline
+## 13. Roadmap
 
-Dates depend on the submission deadline **[Confirm deadline]**. Order of work:
-
-| Milestone | Contents |
-|---|---|
-| M0 Setup | Accounts, keys, repo, Supabase (mostly done) |
-| M1 Backend core | Schema, RLS, auth, discovery + admin review, search functions, place details, stamp function |
-| M2 Frontend core | S1–S5, shop page, goshuin stamp + book |
-| M3 Alpha | Dot script, fix P0/P1 |
-| M4 Should features | Find card, shop claim + inbox, compare, events pipeline |
-| M5 Beta | 2–3 real testers, fixes, final demo video |
-| M6 Submit | Hi-fi screens, prototype link, write-up |
+Milestones, estimates, cut line and post-submission plans: see `docs/ROADMAP.md`.
 
 ## 14. Risks and open questions
 
