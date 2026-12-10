@@ -34,3 +34,24 @@ Dates come once the submission deadline is set. Estimates assume Aya works most 
 - More boroughs and shop categories
 - A native app if background location (nearby stamp alerts) proves worth it
 - Revisit Won't items only with research behind them
+
+## Budget (class version)
+
+| Item | Plan | Expected cost | Cap |
+|---|---|---|---|
+| Claude | Pro plan already paid. M1: 1–2 sessions; bug fixing in M3–M5: 1–2 sessions | $0 extra | Stop at usage limit or turn on usage credits with a cap |
+| Codex | Aya's existing OpenAI/ChatGPT plan | $0 extra | — |
+| OpenAI API | Search tags + shop classification with a small model | A few dollars at most (approximate) | $10/month spend limit |
+| Google Maps Platform | Maps JS + Places, within the monthly free calls per SKU | $0 expected | $20 budget alert |
+| Supabase, Vercel | Free tiers | $0 | — |
+
+## Decision gates
+
+Tokens are approved one milestone at a time.
+
+| Gate | Go if | Otherwise |
+|---|---|---|
+| After M1 | Discovery finds 30+ real Japanese shops worth approving; search tags right on 8/10 test queries | Fall back to a hand-picked shop list; tune the prompt before M2 |
+| After M2 | All Must criteria pass on a phone | Fix before any Should feature |
+| After M3 (alpha) | Task 2 (find a shop for an item) succeeds without help | Redesign search/list before M4 |
+| Before M4 | At least 4 days left before the deadline | Skip M4, go to beta |
