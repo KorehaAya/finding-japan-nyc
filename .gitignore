@@ -1,0 +1,27 @@
+# dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# builds
+.next/
+out/
+dist/
+build/
+.vercel/
+.turbo/
+
+# env and secrets: never commit real keys
+.env
+.env.*
+!.env.example
+supabase/.temp/
+supabase/.branches/
+
+# logs and OS files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+*.tsbuildinfo
+next-env.d.ts
