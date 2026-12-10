@@ -1,6 +1,6 @@
 # Agent instructions (Codex, Claude)
 
-Read `docs/PLAN.md` before doing anything. It has the product, screens, architecture and data model.
+Read `docs/PLAN.md` (architecture, data model, phases) and `docs/PRD.md` (requirements and acceptance criteria) before doing anything.
 
 ## Rules
 

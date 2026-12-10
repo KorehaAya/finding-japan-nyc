@@ -151,4 +151,4 @@ No invented stock claims about real shops. Anything seeded by hand for demos is 
 - Deadline?
 - Visual direction for hi-fi (colors, type) before Codex styles the UI.
 - Sign-in: email magic link only, or anonymous first and email later?
-- Stamp art: generated SVG seal per shop (name + category icon) is the default plan.
+- Stamp art: claimed shops set their own design; unclaimed shops get a generated seal (name + category icon). Stamp radius 500 m, every visit counts (see PRD F8).
