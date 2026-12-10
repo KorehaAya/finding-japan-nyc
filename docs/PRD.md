@@ -48,8 +48,8 @@ In-app shopping · live stock from store systems · restock alerts · neighborho
 |---|---|---|
 | Must | 3D map home with event icons · Search by category or exact item with AI detail tags · Map results · List with last-seen date and source · Shop page | S1–S5 |
 | Should (built for real in this version) | Goshuin stamp + goshuin book · Find card / Ask the shop · Shop claim + shop inbox · Compare two shops | S6–S8, book, inbox |
-| Could | Saved / "on my way" list · Photo search · JAN barcode scan · Seasonal calendar | — |
-| Won't | See non-goals | — |
+| Could | Saved / "on my way" list · Photo search · JAN barcode scan · Seasonal calendar · AI motif per shop · Stamps grouped by neighborhood in the book | — |
+| Won't | See non-goals · Neighborhood stamp sets | — |
 
 ## 6. Key flows
 
@@ -123,7 +123,7 @@ Acceptance:
 - Status per shop: Sent → Read → Replied, or No reply.
 
 Acceptance:
-- [ ] Only claimed shops can receive cards.
+- [ ] Only claimed shops can receive cards. Find card / Ask the shop entry points show only when a claimed shop is in view.
 - [ ] Hana gets an in-app notice (and email if signed in with email) when a shop replies.
 - [ ] **No reply rules [Confirm]:** after 24 h show "No reply yet" and suggest the next shop; after 72 h mark "No reply" and close the card for that shop.
 - [ ] A reply "Yes, we have it" creates a `claimed_shop` lead dated today.
@@ -135,12 +135,18 @@ Works like a real goshuin: visit first, make an offering, receive a stamp with t
 - [ ] Within 500 m → Collect works; farther → "Get closer" + distance. Pass if `distance_m - accuracy_m <= 500` (city GPS can be off by 50 m+). Distance computed server-side.
 - [ ] One stamp per user per shop per NYC calendar day. Another day → new page.
 - [ ] Flow: Collect → 3 questions (skippable) → seal-press animation → saved.
-- [ ] Stamp shows shop name, visit date, the shop's red seal. Claimed shops upload their seal; others get a default one.
+- [ ] Stamp shows shop name, visit date, the shop's red seal (design rules below).
 - [ ] Location denied or too rough → short note on turning on (Precise) Location + retry.
 - [ ] Location read once on Collect (`enableHighAccuracy: true`, `maximumAge: 0`, `timeout: 10000`). No background tracking.
 - [ ] "Yes, found it" + item → new `user_report` sighting dated today.
 
 Later (Could): counter QR for shops with weak GPS, limited seasonal stamps, share a page as an image.
+
+**Stamp design**
+- Unclaimed shops (v1 default): one series style (same round frame, vermilion, brush font). Motif from 8–10 category motifs (tea whisk, brush, scroll…). Small "Community stamp" line.
+- Every stamp: shop name, "来店 Visited", date drawn by code at collect time (SVG), seeded random tilt + ink texture.
+- Per-shop motif slot: `shops.stamp_motif_path` overrides the category default. Later (Could): AI draws one text-free motif per shop at approval; admin approves.
+- Claimed shops: upload own design or keep default (`shops.stamp_design_path`). Collected stamps keep the design they were collected with (`stamps.design_snapshot`).
 
 ### F9 Goshuin book
 Fold-out book like a real goshuincho: horizontal swipe, one stamp per page, date order. Tap a page → shop + her answers. Private by default; collected pages work offline.
@@ -220,6 +226,13 @@ Acceptance:
 ## 11. Analytics events
 
 `search_submitted`, `tags_edited`, `results_viewed`, `shop_opened`, `go_tapped`, `compare_used`, `find_card_sent`, `find_card_replied`, `stamp_collected` (found value), `event_opened`. No personal data in events.
+
+## 11b. Launch plan
+Expect 30–50 approved shops, almost none claimed.
+- Default Community stamps carry the experience; Aya reviews every shop's stamp before launch.
+- Admin view shows stamp counts per shop; outreach uses them. Custom stamp, limited stamps and find card replies are the reasons to claim.
+- Find card / Ask the shop appear only where a claimed shop exists.
+- Demo: Aya runs 1–2 claimed test shops.
 
 ## 12. Testing and QA
 

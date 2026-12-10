@@ -82,6 +82,7 @@ shops           id, place_id UNIQUE, lat, lng, coords_fetched_at, name_cache?*,
                           bakery_sweets, cafe_tea, restaurant, other),
                 tradition (0..1, 0 = traditional, 1 = modern/fusion), tradition_votes,
                 popularity_30d, why_go text[], status: pending | approved | rejected,
+                stamp_motif_path? (overrides category motif), stamp_design_path? (claimed shop's own),
                 claimed_by → profiles, verified bool, created_at
 sightings       id, shop_id, item_name, tags text[], source_level:
                 official | claimed_shop | user_report | social,
@@ -92,7 +93,7 @@ events          id, title, summary, why_go, starts_at, ends_at, shop_id? / place
                 source_level, updated_at, status
 saves           user_id, target_type: shop | event, target_id, created_at
 stamps          id, user_id, shop_id, collected_at, found: yes | no | browsing,
-                item_name?, tradition_vote 1..5, note?, distance_m
+                item_name?, tradition_vote 1..5, note?, distance_band, design_snapshot
                 (one stamp per user per shop per day)
 find_cards      id, user_id, item_name, tags text[], message, photo_path?, created_at
 find_card_sends card_id, shop_id, status: sent | read | replied, reply, replied_at
