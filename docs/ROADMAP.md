@@ -18,7 +18,7 @@ Dates come once the submission deadline is set. Estimates assume Aya works most 
 - Figma hi-fi for S1, S5, S3 (Aya) during M1, so Codex styles the UI with it in M2.
 - Content: approve 30–50 shops and their Community stamps during M2.
 
-**Cut line if time runs short:** M2 (Must + goshuin) is the minimum to submit. Then drop M4 in this order: events pipeline → compare → shop claim + find card. Keep M3 and a short M5.
+**Cut line if time runs short:** M2 (all Must features, goshuin included) is the minimum to submit. Then drop M4 in this order: events pipeline → compare → shop claim + find card. Keep M3 and a short M5.
 
 ## Next: after submission (v0.2), if the project continues
 

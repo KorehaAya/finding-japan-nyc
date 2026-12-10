@@ -46,8 +46,8 @@ In-app shopping · live stock from store systems · restock alerts · neighborho
 
 | Tier | Features | Screens |
 |---|---|---|
-| Must | 3D map home with event icons · Search by category or exact item with AI detail tags · Map results · List with last-seen date and source · Shop page | S1–S5 |
-| Should (built for real in this version) | Goshuin stamp + goshuin book · Find card / Ask the shop · Shop claim + shop inbox · Compare two shops | S6–S8, book, inbox |
+| Must | 3D map home with event icons · Search by category or exact item with AI detail tags · Map results · List with last-seen date and source · Shop page · Goshuin stamp and book | S1–S5, S8, book |
+| Should (built for real in this version) | Find card / Ask the shop · Shop claim + shop inbox · Compare two shops | S6, S7, inbox |
 | Could | Saved / "on my way" list · Photo search · JAN barcode scan · Seasonal calendar · AI motif per shop · Stamps grouped by neighborhood in the book | — |
 | Won't | See non-goals · Neighborhood stamp sets | — |
 
@@ -129,7 +129,7 @@ Acceptance:
 - [ ] A reply "Yes, we have it" creates a `claimed_shop` lead dated today.
 - [ ] Rate limit: max 5 cards per user per day.
 
-### F8 Goshuin stamp (S8)
+### F8 Goshuin stamp (S8, Must)
 Works like a real goshuin: visit first, make an offering, receive a stamp with the place's name, the date and a red seal. Here the offering is three quick answers.
 
 - [ ] Within 500 m → Collect works; farther → "Get closer" + distance. Pass if `distance_m - accuracy_m <= 500` (city GPS can be off by 50 m+). Distance computed server-side.
@@ -225,7 +225,7 @@ Acceptance:
 
 ## 11. Analytics events
 
-`search_submitted`, `tags_edited`, `results_viewed`, `shop_opened`, `go_tapped`, `compare_used`, `find_card_sent`, `find_card_replied`, `stamp_collected` (found value), `event_opened`. No personal data in events.
+`app_opened`, `search_submitted`, `tags_edited`, `results_viewed`, `shop_opened`, `go_tapped`, `compare_used`, `find_card_sent`, `find_card_replied`, `stamp_collected` (found value), `event_opened`. No personal data in events.
 
 ## 11b. Launch plan
 Expect 30–50 approved shops, almost none claimed.
@@ -271,6 +271,21 @@ Run the persona-based script below with Dot (the AI digital twin used for the re
 | Search tags correct (10 test queries) | ≥ 8 / 10 need no edits |
 | Ease rating, tasks 1–5 | average ≥ 5 / 7 |
 | Testers who say they'd collect another stamp | ≥ 2 of 3 |
+
+## 12b. KPIs after launch
+North star: **stamps collected per week** (someone went out, reached a shop, left a fresh lead). The goshuin stamp is Must because the Must list depends on it: it is the only v1 source of fresh visitor leads and the only way to measure whether a recommended trip succeeded.
+
+| Goal | KPI | Formula | Beta target |
+|---|---|---|---|
+| North star | Stamps / week | `count(stamp_collected)` per week | Growing |
+| 1 | Search-to-Go rate | `go_tapped` after search ÷ `search_submitted` | ≥ 30% |
+| 1 | Found rate | stamps with found = yes ÷ stamps on item trips | ≥ 60% |
+| 2 | Browse share | sessions with event/category tap and no search ÷ sessions | ≥ 40% |
+| 2 | 7-day return | users with `app_opened` within 7 days of first use | ≥ 25% |
+| 3 | Fresh-lead share | shops in results with a lead < 30 days | Rising |
+| 3 | Claimed shops | verified owners | 1–2 (test shops) |
+
+Beta numbers show direction only; §12.4 success metrics decide the beta. Add event `app_opened`.
 
 ## 13. Roadmap
 

@@ -38,8 +38,8 @@ Persona: Hana, NYC resident, big fan of Japanese culture.
 | S5 | Map results: matching pins lit, list sheet with source level + date | Must | `/results?…` |
 | S6 | List and compare two shops | Should | same, sheet expanded |
 | S7 | Find card: item, tags, message, send to claimed shops; notification on reply | Should (build for real) | `/find-card` |
-| S8 | Goshuin stamp: location check, stamp, 3 questions, collect | Should (build for real) | `/stamp/<shopId>` |
-| — | Goshuin book (collected stamps) | Should | `/book` |
+| S8 | Goshuin stamp: location check, stamp, 3 questions, collect | Must | `/stamp/<shopId>` |
+| — | Goshuin book (collected stamps) | Must | `/book` |
 | — | Shop inbox (claimed shops reply to find cards) | Should | `/shop-admin` |
 | — | Admin review queue (approve shops, sightings, events) | Internal | `/admin` |
 
