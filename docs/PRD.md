@@ -130,45 +130,20 @@ Acceptance:
 - [ ] Rate limit: max 5 cards per user per day.
 
 ### F8 Goshuin stamp (S8)
-Modeled on real goshuin and their secular cousins (eki stamps at train stations, gojoin at castles). A real goshuin is proof of a visit: worship first, make a small offering, then receive the name in calligraphy, the date and vermilion seals. The app keeps that order and look.
+Works like a real goshuin: visit first, make an offering, receive a stamp with the place's name, the date and a red seal. Here the offering is three quick answers.
 
-| Real goshuin | In the app |
-|---|---|
-| Worship first, then receive | Arrive first: the stamp unlocks only at the shop |
-| Offering (¥300–500) | The 3-tap answers are the "offering" |
-| 奉拝 + name in brush + date + red seals | "来店 Visited", shop name in brush style, visit date (America/New_York), the shop's red seal + a small neighborhood seal |
-| Jikagaki (live) vs kakioki (pre-written slip) | **Live stamp** when the shop confirms the visit (QR); **slip stamp** when GPS alone confirms it |
-| Desk hours ~9:00–16:00 | Only while the shop is open (+30 min grace; unknown hours allowed) |
-| Limited seasonal / festival editions | Shops and events can issue limited stamps with start/end dates |
-| In person only, no proxy | No remote collecting, no trading |
-| No two alike | Render with slight random tilt, ink density and offset (seeded per stamp) |
-
-Verification:
-1. **Live stamp (claimed shops):** scan the shop's QR card at the counter. Code rotates daily (shown in the shop dashboard). Works indoors/underground.
-2. **Slip stamp (any approved shop):** pass if `distance_m - accuracy_m <= 500` and `accuracy_m <= 1000`. Distance is computed server-side from fresh shop coordinates.
-
-Acceptance:
-- [ ] One stamp per user per shop per design per NYC calendar day. Same day again → "Already in your book today"; another day → new page. A limited stamp can be collected the same day as the regular one. (Replaces the 1-hour cooldown.)
-- [ ] Flow: verify visit → 3 questions (skippable) → seal press → saved.
-- [ ] Location read once with `enableHighAccuracy: true`, `maximumAge: 0`, `timeout: 10000` when she taps Collect. No background tracking.
-- [ ] Location denied → explain, offer QR if available, else retry.
-- [ ] Accuracy > 1 km (e.g. iOS Precise Location off) → explain how to enable it, or use QR.
-- [ ] Shop closed → "The stamp desk opens at HH:MM".
-- [ ] Two stamps > 3 km apart within 5 min → second held for review.
+- [ ] Within 500 m → Collect works; farther → "Get closer" + distance. Pass if `distance_m - accuracy_m <= 500` (city GPS can be off by 50 m+). Distance computed server-side.
+- [ ] One stamp per user per shop per NYC calendar day. Another day → new page.
+- [ ] Flow: Collect → 3 questions (skippable) → seal-press animation → saved.
+- [ ] Stamp shows shop name, visit date, the shop's red seal. Claimed shops upload their seal; others get a default one.
+- [ ] Location denied or too rough → short note on turning on (Precise) Location + retry.
+- [ ] Location read once on Collect (`enableHighAccuracy: true`, `maximumAge: 0`, `timeout: 10000`). No background tracking.
 - [ ] "Yes, found it" + item → new `user_report` sighting dated today.
-- [ ] Seal-press animation + sound; `navigator.vibrate` where supported (not iOS Safari).
-- [ ] Export the page as an image for sharing.
-- [ ] Naming [Confirm]: English copy "goshuin-style stamps"; Japanese copy never calls shop stamps 御朱印.
+
+Later (Could): counter QR for shops with weak GPS, limited seasonal stamps, share a page as an image.
 
 ### F9 Goshuin book
-Accordion-fold book like a real goshuincho: pages side by side, horizontal scroll, one stamp per page, date order.
-
-- [ ] First open: one screen on real goshuin etiquette and why these are shop stamps, not religious seals.
-- [ ] Tap a page → shop, visits, answers, notes.
-- [ ] Collected pages available offline.
-- [ ] Private by default; share one page at a time.
-- [ ] Totals: stamps, shops, limited editions.
-- [ ] "You're near a shop" banner only while the app is open (web has no background location).
+Fold-out book like a real goshuincho: horizontal swipe, one stamp per page, date order. Tap a page → shop + her answers. Private by default; collected pages work offline.
 
 ### F10 Shop claim and shop inbox
 - Owner signs up, searches their shop, submits a claim.
