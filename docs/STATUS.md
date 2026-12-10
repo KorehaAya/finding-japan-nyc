@@ -2,41 +2,64 @@
 
 Update this file at the end of every work session, so the next session (Aya, Claude or Codex) can start without re-reading the chat.
 
-**Last updated:** 2026-12-10 · by Claude
+**Last updated:** 2026-12-10 (evening) · by Claude
 
 ## Where things stand
 
-Phase: **M1 Backend core — approved 2026-12-10** (see `docs/ROADMAP.md`). M0 key setup still open (Aya, in parallel).
+Phase: **M1 Backend core — in progress** (see `docs/ROADMAP.md`). M0 key setup still open (Aya, in parallel).
 
 Done:
-- PRD v1 (goshuin stamp now Must, KPIs, launch plan, roadmap, budget, decision gates)
-- Repo, `README`, `.gitignore`, `.env.example`, `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`
-- `docs/PLAN.md` (architecture, data model), `docs/PRD.md` v1 (requirements, acceptance criteria, QA), `docs/DECISIONS.md`, `docs/ROADMAP.md`
-- Supabase project created and connected to Claude (MCP); Vercel connected (MCP)
-- 2026-12-10: stamp-first flow + new stamp questions (private like slider, find-intent question), seasonal layer (Could), cost ceilings (OpenAI hard $50, Google $20 via daily quotas), coverage goal (all obvious places). See `docs/DECISIONS.md`.
+- PRD v1, PLAN, DECISIONS, ROADMAP, repo rules (`AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`)
+- Supabase + Vercel connected (MCP)
+- **2026-12-10 M1 session 1 (branch `claude/m1-backend-core`):**
+  - Live database: 11 tables, enums, RLS, explicit grants, storage buckets (`stamp-art` public, `find-card-photos` private), 10 category stamp motifs seeded. Migrations in `supabase/migrations/` (match the live versions).
+  - Auth: profile row created on sign-up (trigger). Email magic link is Supabase's default.
+  - `collect-stamp` edge function deployed (500 m rule, accuracy cap, one per NYC day, refreshes coords older than 30 days once the Places key exists).
+  - `answer_stamp` and `search_shops` RPCs live.
+  - Tested inside a rolled-back transaction: distance rule, too far / too rough, repeat collect, answer once, closed → flag, tradition votes, visitor report → search, "reported missing", RLS blocks (direct stamp insert, self-promote to admin, non-admin shop insert, anon calling `collect_stamp`, anon seeing pending shops). Supabase security advisor: only the intended `answer_stamp` note.
+  - `lib/database.types.ts` generated; `docs/API.md` written (live + planned endpoints).
 
 In progress: nothing.
 
 ## Next up
 
-1. **Claude (new chat): M1 backend**, in this order so keys aren't needed at the start:
-   a. Migrations + RLS for the PLAN §5 tables (stamps uses the new answer columns); seed category motifs list.
-   b. Auth (email magic link; anonymous decision still open, default email only).
-   c. `collect-stamp` + `answer-stamp`, `search` (no keys needed).
-   d. `place-details`, `discover-shops` (need `GOOGLE_PLACES_API_KEY`), `search-parse` (needs `OPENAI_API_KEY`).
-   e. `docs/API.md` for Codex; regenerate `lib/database.types.ts`; daily quota numbers for Aya's Google console.
-   f. Gate check (ROADMAP): all obvious places covered, 30+ approved floor, tags 8/10.
-2. **Aya (in parallel):** claim the ChatGPT Pro API credits (ChatGPT → Settings → Billing) and create the app's OpenAI project inside that linked org, hard limit $50 + alert $30; Google Cloud keys + Map ID + budget alerts; server keys into Supabase Edge Function secrets; Vercel ↔ GitHub link. Checklist: `docs/PLAN.md` §9.
-3. **Aya:** list 20–30 Japanese places you know in Manhattan/Brooklyn/Queens (for the coverage check); deadline; Figma hi-fi for S1, S5, S3.
-4. **Codex:** Next.js scaffold + S1 map once `docs/API.md` exists.
+1. **Aya:** review and merge the PR for `claude/m1-backend-core`. Confirm the two **[Confirm]** rows dated 2026-12-10 in `docs/DECISIONS.md` (own `shops.name`; accuracy cap 500 m).
+2. **Aya:** make yourself admin once you've signed in the first time: Supabase → SQL editor → `update profiles set role = 'admin' where id = (select id from auth.users where email = 'YOUR_EMAIL');`
+3. **Aya:** Supabase → Authentication → URL Configuration: set Site URL to the Vercel URL and add `http://localhost:3000/**` to Redirect URLs (needed for magic links).
+4. **Claude (next session), M1 continued:**
+   a. Apply the small pending migration that splits the `stamp_motifs` admin policy (the Supabase connector asked for confirmation and timed out; SQL is in the session notes below).
+   b. HTTP smoke test of `collect-stamp` (this session's sandbox couldn't reach supabase.co).
+   c. `place-details`, `discover-shops` (need `GOOGLE_PLACES_API_KEY`), `search-parse` (needs `OPENAI_API_KEY`); then daily quota numbers for Aya's Google console; finish `docs/API.md`.
+   d. Gate check (ROADMAP): all obvious places covered, 30+ approved floor, tags 8/10.
+5. **Aya (in parallel):** OpenAI project + hard limit $50 / alert $30; Google Cloud keys + Map ID + budget alerts; server keys into Supabase Edge Function secrets; Vercel ↔ GitHub link. Checklist: `docs/PLAN.md` §9.
+6. **Aya:** list 20–30 Japanese places you know in Manhattan/Brooklyn/Queens; deadline; Figma hi-fi for S1, S5, S3.
+7. **Codex:** can start now: Next.js scaffold, S1 map, auth, goshuin stamp (S8) + book against `docs/API.md` (search and stamp endpoints are live; search-parse and place-details still planned).
 
 ## Blockers / open questions
 
 - Deadline (needed to date the milestones)
-- Anonymous sign-in or email only
+- Anonymous sign-in or email only (currently email only)
 - Claim verification method
 - Stamp naming in Japanese copy
 - Visual direction (after Figma hi-fi)
+- Motif art for the 10 categories (until then the seal is text only)
+
+## Session notes
+
+Pending migration (apply next session as `motif_policies`):
+
+```sql
+drop policy "motifs: admin write" on public.stamp_motifs;
+create policy "motifs: admin insert" on public.stamp_motifs
+  for insert to authenticated with check ((select private.is_admin()));
+create policy "motifs: admin update" on public.stamp_motifs
+  for update to authenticated
+  using ((select private.is_admin())) with check ((select private.is_admin()));
+create policy "motifs: admin delete" on public.stamp_motifs
+  for delete to authenticated using ((select private.is_admin()));
+```
+
+Edge functions import `npm:@supabase/supabase-js@2` (jsr.io was unreachable from the build sandbox). Type-check with `deno check supabase/functions/<name>/index.ts`.
 
 ## How to start a session
 

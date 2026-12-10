@@ -1,0 +1,200 @@
+# API for the frontend
+
+Backend: Supabase project `tnjxxxzwdtcyykrnnmdw`. Types: `lib/database.types.ts` (generated, don't edit).
+
+```ts
+import { createClient } from "@supabase/supabase-js";
+import type { Database } from "@/lib/database.types";
+export const supabase = createClient<Database>(
+  process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!);
+```
+
+Status of each endpoint: **live** = deployed and tested at the database level; **planned** = shape fixed, not built yet (needs API keys).
+
+| What | How | Auth | Status |
+|---|---|---|---|
+| Search / category list | `rpc("search_shops")` | none | live |
+| Collect a stamp | `functions.invoke("collect-stamp")` | signed in | live |
+| Answer stamp questions | `rpc("answer_stamp")` | signed in | live |
+| Goshuin book | `from("stamps")` | signed in | live |
+| Events on the map | `from("events")` | none | live (table empty until M4 pipeline) |
+| Category motifs | `from("stamp_motifs")` | none | live |
+| Saves | `from("saves")` | signed in | live |
+| Parse a search query (AI tags) | `functions.invoke("search-parse")` | none | planned |
+| Live shop details (Places) | `functions.invoke("place-details")` | none | planned |
+
+Expected outcomes (too far, already collected…) come back as `{ ok: false, error }` with HTTP 200 so the UI can show a message. HTTP 4xx/5xx means a bug or missing sign-in.
+
+---
+
+## Auth (F12)
+
+Email magic link: `supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: location.origin } })`.
+Browse and search work signed out. Stamps, saves (and later find cards) need a session. A `profiles` row is created automatically on first sign-in (`role` = `user`).
+
+Anonymous sign-in is **off** until Aya decides (open question).
+
+---
+
+## search_shops (F3, F4)
+
+```ts
+const { data, error } = await supabase.rpc("search_shops", {
+  p_tags: ["uji", "tin"],        // detail tags; lowercase not required
+  p_item: "matcha tin",          // optional item words
+  p_category: "cafe_tea",        // optional, shop_category enum
+  p_lat: 40.75, p_lng: -73.98,   // optional; omit when location is denied (no distances)
+  p_radius_m: 1000,              // optional, e.g. "See nearby shops" = 1000
+  p_limit: 50,                   // 1..200
+});
+```
+
+**Modes**
+- **Item mode** (any tag or `p_item`): only shops with a matching lead from the last 180 days. Order: match quality → leads over 90 days last → source level → newest → distance.
+- **Category / browse mode** (no tags, no item): approved shops, nearest first (then popularity, then name).
+
+**Keyword fallback** (F3, AI failed or timed out): call it with `p_item` = her raw words and `p_tags` = her words split on spaces.
+
+**Removing a tag** (F3): call again with fewer tags. No AI call.
+
+**No results** (F3): call again with `p_category` only (same category nearby), or with one tag removed.
+
+**Row**
+
+| Field | Notes |
+|---|---|
+| `shop_id`, `place_id`, `name`, `category`, `lat`, `lng` | `name` is our own name; live Google name/hours come from `place-details` |
+| `distance_m` | null when no location was sent |
+| `tradition` | 0 = traditional … 1 = modern/fusion; **null = hide the spectrum** (fewer than 3 votes and no admin value) |
+| `popularity_30d` | distinct stamp collectors in 30 days |
+| `why_go` | short tags |
+| `verified`, `claimed` | `claimed` = has a verified owner → show Ask the shop / Find card |
+| `match_score` | 0 in category mode |
+| `best_sighting` | null in category mode, else the object below |
+
+`best_sighting`:
+
+```jsonc
+{
+  "id": "…", "item_name": "Uji Matcha Tin 40g", "tags": ["matcha","tin","uji"],
+  "source_level": "official",        // claimed_shop | official | user_report | social
+  "source_url": "https://…",         // may be null for visitor reports
+  "seen_at": "2026-11-30T22:27:27Z", "age_days": 10,
+  "freshness": "fresh",              // fresh (0–30 d) | may_have_changed (31–90) | old (91–180)
+  "item_status": "seen",             // seen | out_of_stock | reported_missing
+  "unverified": false,               // true for social-only leads → show "Unverified"
+  "is_sample": false                 // true → show "Sample data"
+}
+```
+
+Badges (PRD §8): `claimed_shop` → "Shop confirmed", `official` → "Official", `user_report` → "Visitor report", `social` → "Social post".
+Labels: `fresh` → "Seen X days ago"; `may_have_changed` → "Seen X weeks ago · may have changed"; `old` → "Old lead" (gray).
+
+---
+
+## collect-stamp (F8)
+
+Read location once: `navigator.geolocation.getCurrentPosition(cb, err, { enableHighAccuracy: true, maximumAge: 0, timeout: 10000 })`.
+
+```ts
+const { data } = await supabase.functions.invoke("collect-stamp", {
+  body: {
+    shop_id, lat: pos.coords.latitude, lng: pos.coords.longitude,
+    accuracy_m: pos.coords.accuracy,
+    // Only when the device holds a find intent for this shop from the last 24 h:
+    find_item: "uji matcha tin", find_tags: ["uji", "tin"],
+  },
+});
+```
+
+Coordinates are used for the check only; the server stores a distance band, never her position.
+
+**Responses** (HTTP 200)
+
+| `data` | UI |
+|---|---|
+| `{ ok: true, already_collected: false, stamp, ask_questions: true, ask_found }` | seal-press animation → question sheet; show question 4 only if `ask_found` |
+| `{ ok: true, already_collected: true, stamp, ask_questions, ask_found }` | "You already have today's stamp" → open that book page; show questions if `ask_questions` |
+| `{ ok: false, error: "too_far", distance_m, need_within_m: 500 }` | "Get closer" + distance |
+| `{ ok: false, error: "location_too_rough", accuracy_m }` | note on turning on Precise Location + retry (accuracy worse than 500 m) |
+| `{ ok: false, error: "shop_not_found" }` | shop not approved / wrong id |
+| `{ ok: false, error: "bad_input" }` (HTTP 400), `not_signed_in` (HTTP 401) | bug / sign-in prompt |
+
+Rule: pass if `distance_m − accuracy_m ≤ 500`. One stamp per user per shop per NYC calendar day.
+
+`stamp` is a `stamps` row. `stamp.design_snapshot`:
+
+```jsonc
+{
+  "series": "community",          // community | shop (claimed shop's own design)
+  "shop_name": "…",
+  "category": "books_manga",
+  "motif_key": "makimono",        // see stamp_motifs; draw the seal with text only while motif_path is null
+  "motif_path": null,             // path in the public `stamp-art` bucket
+  "design_path": null,            // claimed shop design, when series = shop
+  "seed": 316917478               // use for the random tilt + ink texture, so a page always looks the same
+}
+```
+Date on the stamp: `stamp.visit_date` (NYC day). Public URL of art: `supabase.storage.from("stamp-art").getPublicUrl(path)`.
+
+---
+
+## answer_stamp (F8 questions)
+
+Once per stamp, within 7 days, owner only. Every argument optional: omit (or `null`) = skipped. Skipping the whole sheet: don't call it.
+
+```ts
+const { data } = await supabase.rpc("answer_stamp", {
+  p_stamp_id: stamp.id,
+  p_open_status: "open",       // open | closed | moved
+  p_like_level: 4,             // 1..5 slider, no default; untouched = omit
+  p_tradition_vote: 2,         // 1 = traditional … 5 = modern/fusion
+  p_found: "yes",              // yes | no | browsing; ignored unless the stamp has find_item
+});
+// { ok: true, stamp } | { ok: false, error: "already_answered" | "too_late" | "stamp_not_found" | "bad_input" | "not_signed_in" }
+```
+
+Effects: `found = yes/no` adds a visitor report (shows in search right away); `closed`/`moved` flags the shop for admin review (never hides it); tradition vote updates the spectrum. `like_level` is private (shown only on her book page).
+
+---
+
+## Goshuin book (F9)
+
+```ts
+const { data } = await supabase.from("stamps")
+  .select("id, shop_id, visit_date, collected_at, design_snapshot, like_level, open_status, tradition_vote, found, find_item")
+  .order("collected_at", { ascending: true });
+```
+RLS returns only her own stamps. Cache them on the device for offline pages.
+
+---
+
+## Events on the map (F2)
+
+```ts
+const nowIso = new Date().toISOString();
+const { data } = await supabase.from("events")
+  .select("id, title, summary, why_go, starts_at, ends_at, venue_name, shop_id, lat, lng, icon, photo_url, source_url, source_level, updated_at, is_sample")
+  .or(`ends_at.gte.${nowIso},and(ends_at.is.null,starts_at.gte.${nowIso})`)
+  .order("starts_at");
+```
+Only approved events are returned (RLS). Past events must never show.
+
+---
+
+## Saves
+
+```ts
+await supabase.from("saves").insert({ target_type: "shop", target_id: shopId }); // user_id is filled in
+await supabase.from("saves").delete().match({ target_type: "shop", target_id: shopId });
+```
+
+---
+
+## Planned (need API keys)
+
+**search-parse** `{ q }` → `{ mode: "item" | "category", category?, item_name?, tags: string[] }`. Times out at 5 s → use the keyword fallback above. Empty or nonsense input is not sent to the AI.
+
+**place-details** `{ place_id }` → `{ name, address, open_now, hours: string[], maps_url, attribution }`. On failure show our own fields and "Details unavailable".
+
+**discover-shops** (admin): fills `ingest_queue`. Admin review UI reads `ingest_queue` directly (admin role only).
