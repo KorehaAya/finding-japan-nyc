@@ -23,7 +23,7 @@ A guide to Japanese attractions in NYC (shops, cafés, cultural spots, events) o
 - **Browse (main):** no goal yet. Event icons (fireworks, torii, market) on the map lead to events and nearby Japanese places worth a visit.
 - **Find:** she knows the kind of place (category chip) or the exact item (search). AI turns her words into detail tags. Matching shops light up; the list shows the last time the item was seen there and the source level.
 
-After a visit she collects the place's **goshuin-style stamp** by answering 3 taps. The answers keep the data fresh. Goshuin is the main hook; it must work for real.
+After a visit she collects the place's **goshuin-style stamp** first, then answers optional one-tap questions. The answers keep the data fresh. Goshuin is the main hook; it must work for real.
 
 Persona: Hana, NYC resident, big fan of Japanese culture.
 
@@ -38,7 +38,7 @@ Persona: Hana, NYC resident, big fan of Japanese culture.
 | S5 | Map results: matching pins lit, list sheet with source level + date | Must | `/results?…` |
 | S6 | List and compare two shops | Should | same, sheet expanded |
 | S7 | Find card: item, tags, message, send to claimed shops; notification on reply | Should (build for real) | `/find-card` |
-| S8 | Goshuin stamp: location check, stamp, 3 questions, collect | Must | `/stamp/<shopId>` |
+| S8 | Goshuin stamp: location check, collect, stamp, optional questions | Must | `/stamp/<shopId>` |
 | — | Goshuin book (collected stamps) | Must | `/book` |
 | — | Shop inbox (claimed shops reply to find cards) | Should | `/shop-admin` |
 | — | Admin review queue (approve shops, sightings, events) | Internal | `/admin` |
@@ -93,8 +93,9 @@ events          id, title, summary, why_go, starts_at, ends_at, shop_id? / place
                 lat, lng, icon: fireworks | torii | market | other, source_url,
                 source_level, updated_at, status
 saves           user_id, target_type: shop | event, target_id, created_at
-stamps          id, user_id, shop_id, collected_at, found: yes | no | browsing,
-                item_name?, tradition_vote 1..5, note?, distance_band, design_snapshot
+stamps          id, user_id, shop_id, collected_at, distance_band, design_snapshot,
+                open_status?: open | closed | moved, like_level? 1..5 (private),
+                tradition_vote? 1..5, find_item?, found?: yes | no | browsing, answered_at?
                 (one stamp per user per shop per day)
 find_cards      id, user_id, item_name, tags text[], message, photo_path?, created_at
 find_card_sends card_id, shop_id, status: sent | read | replied, reply, replied_at
@@ -113,7 +114,8 @@ RLS: public read for approved shops/sightings/events; users write only their own
 | `search-parse` | `{ q }` → `{ mode: item | category, category?, item_name?, tags[] }` via OpenAI |
 | `search` | `{ tags[], category?, item_name?, near? }` → shops with best sighting, ranked by source level, recency, distance |
 | `place-details` | `{ place_id }` → live name, address, hours, open now, Google Maps link (field mask, short cache) |
-| `collect-stamp` | `{ shop_id, lat, lng, found, item_name?, tradition_vote, note? }` → checks distance ≤ ~150 m from fresh shop coords, writes stamp, adds a `user_report` sighting if found = yes, updates tradition and popularity |
+| `collect-stamp` | `{ shop_id, lat, lng, accuracy_m, find_item? }` → checks `distance_m - accuracy_m <= 500` against fresh shop coords, writes the stamp (one per shop per NYC day), returns stamp + whether to ask question 4 |
+| `answer-stamp` | `{ stamp_id, open_status?, like_level?, tradition_vote?, found? }` → owner only, once; adds a `user_report` sighting if found = yes; flags shop for review if closed/moved; updates tradition |
 | `send-find-card` | card + shop ids → rows in `find_card_sends` (+ notification later) |
 | `discover-shops` (admin) | runs Places Text Search queries by category × borough → `ingest_queue`, then OpenAI classifies: Japanese-related?, category, tradition, why_go tags |
 | `extract` (admin) | pasted URL text or post text → sighting or event JSON → `ingest_queue` |

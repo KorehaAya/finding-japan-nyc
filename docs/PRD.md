@@ -13,7 +13,7 @@ Items marked **[Confirm]** are defaults proposed by Claude that Aya still needs 
 
 ## 1. Summary
 
-A guide to **Japanese attractions in NYC** (shops, cafés, cultural spots and events with a real Japanese feel) on a 3D map. Fans **browse** what's happening nearby and go. When they need one specific item, they can also **find** which shop had it recently. At each place they collect a **goshuin-style stamp** by answering three quick questions, which keeps the guide fresh for the next person.
+A guide to **Japanese attractions in NYC** (shops, cafés, cultural spots and events with a real Japanese feel) on a 3D map. Fans **browse** what's happening nearby and go. When they need one specific item, they can also **find** which shop had it recently. At each place they collect a **goshuin-style stamp**, then answer a few one-tap questions that keep the guide fresh for the next person.
 
 ## 2. Problem
 
@@ -50,7 +50,7 @@ In-app shopping · live stock from store systems · restock alerts · neighborho
 |---|---|---|
 | Must | 3D map home with event icons · Search by category or exact item with AI detail tags · Map results · List with last-seen date and source · Shop page · Goshuin stamp and book | S1–S5, S8, book |
 | Should (built for real in this version) | Find card / Ask the shop · Shop claim + shop inbox · Compare two shops | S6, S7, inbox |
-| Could | Saved / "on my way" list · Photo search · JAN barcode scan · Seasonal calendar · AI motif per shop · Stamps grouped by neighborhood in the book | — |
+| Could | Saved / "on my way" list · Photo search · JAN barcode scan · Seasonal calendar · Seasonal map layer (sakura first) · AI motif per shop · Stamps grouped by neighborhood in the book | — |
 | Won't | See non-goals · Neighborhood stamp sets | — |
 
 **Places in v1:** Japanese shops (groceries, stationery, books and manga, anime and games, home goods), Japanese-brand chains (Muji, Daiso, Uniqlo), tea, sweets and bakeries, cultural spots (cultural centers, museums, gardens, galleries), and events. Ordinary restaurants are out for v1 (too many to review; Google and Yelp cover them; the guide is about culture and experiences, not meals). **Area:** Manhattan, Brooklyn, Queens.
@@ -60,7 +60,7 @@ In-app shopping · live stock from store systems · restock alerts · neighborho
 1. **Browse:** open app → map of NYC zooms to her → tap an event icon → event card → Go / Save / See nearby shops.
 2. **Find:** search "uji matcha tin for a gift" → AI tags (Uji, Tin, Gift) → matching shops light up → list with source + date → shop page → Go.
 3. **Not sure:** from the list or shop page → find card → send to claimed shops → reply → go or try the next shop.
-4. **Visit:** arrive within 500 m → collect stamp → 3 questions → stamp saved in goshuin book → lead updated.
+4. **Visit:** arrive within 500 m → collect → stamp pressed and saved in goshuin book → optional one-tap questions → lead updated.
 5. **Shop owner:** claim page → verified → update info / stamp design → answer find cards.
 6. **Admin:** run discovery → review AI suggestions → approve shops, leads, events.
 
@@ -134,15 +134,22 @@ Acceptance:
 - [ ] Rate limit: max 5 cards per user per day.
 
 ### F8 Goshuin stamp (S8, Must)
-Works like a real goshuin: visit first, make an offering, receive a stamp with the place's name, the date and a red seal. Here the offering is three quick answers.
+Works like a real goshuin: visit first, receive a stamp with the place's name, the date and a red seal. The reward comes first; questions come after and never block the stamp.
 
 - [ ] Within 500 m → Collect works; farther → "Get closer" + distance. Pass if `distance_m - accuracy_m <= 500` (city GPS can be off by 50 m+). Distance computed server-side.
 - [ ] One stamp per user per shop per NYC calendar day. Another day → new page.
-- [ ] Flow: Collect → 3 questions (skippable) → seal-press animation → saved.
+- [ ] Flow: Collect → seal-press animation → stamp saved → question sheet (every question skippable, whole sheet ≤ 10 s).
+- [ ] Questions, one tap each:
+  1. **Open today?** Open / Closed / Moved. "Closed" or "Moved" flags the shop for admin review; it never hides the shop by itself.
+  2. **How much did you like it?** 5-step slider ("Meh" → "Loved it"), **no default position**; untouched = skipped. Private: shown only on her book page, never as a public score (keeps the "no star ratings" decision). Used internally as trip satisfaction.
+  3. **How Japanese does it feel?** Tradition spectrum vote (feeds the tradition filter).
+  4. **Only if she came from Find:** "Found [item]?" Yes / No / Just browsing.
+- [ ] Find intent: when she taps Go or Save on a shop from Find results, the app keeps `{shop_id, item_name, at}` on the device. Collect at that same shop within 24 h sends `find_item` and shows question 4. Other entry paths (map, event, direct link) never see question 4.
+- [ ] Answering ties back to the stamp: the higher the like level, the fuller the vermilion; top level adds a small sakura mark in the corner.
 - [ ] Stamp shows shop name, visit date, the shop's red seal (design rules below).
 - [ ] Location denied or too rough → short note on turning on (Precise) Location + retry.
 - [ ] Location read once on Collect (`enableHighAccuracy: true`, `maximumAge: 0`, `timeout: 10000`). No background tracking.
-- [ ] "Yes, found it" + item → new `user_report` sighting dated today.
+- [ ] "Found [item]? Yes" → new `user_report` sighting dated today.
 
 Later (Could): counter QR for shops with weak GPS, limited seasonal stamps, share a page as an image.
 
@@ -153,7 +160,7 @@ Later (Could): counter QR for shops with weak GPS, limited seasonal stamps, shar
 - Claimed shops: upload own design or keep default (`shops.stamp_design_path`). Collected stamps keep the design they were collected with (`stamps.design_snapshot`).
 
 ### F9 Goshuin book
-Fold-out book like a real goshuincho: horizontal swipe, one stamp per page, date order. Tap a page → shop + her answers. Private by default; collected pages work offline.
+Fold-out book like a real goshuincho: horizontal swipe, one stamp per page, date order. Tap a page → shop + her answers (including her private like level). Private by default; collected pages work offline.
 
 ### F10 Shop claim and shop inbox
 - Owner signs up, searches their shop, submits a claim.
@@ -181,6 +188,12 @@ Acceptance:
 - Browse and search without an account. Saving, stamps, find cards need sign-in.
 - Sign-in: email magic link **[Confirm: also anonymous first, upgrade later?]**.
 
+### F13 Seasonal map layer (Could)
+- Spring first: well-known sakura spots (Brooklyn Botanic Garden, Central Park, Roosevelt Island, Sakura Park, Flushing Meadows) get pink route lines and a petal effect on the 3D map.
+- Shown only inside a set date window (about late March to early May) and only when zoomed into that area; off when the device asks for reduced motion.
+- Never claims bloom status; links to the garden's own bloom tracker instead.
+- Cheap version first (pink lines + sakura icons); the particle effect comes later. Later seasons: autumn leaves, summer matsuri.
+
 ## 8. Data rules (lenient)
 
 **Source levels**, strongest first:
@@ -189,7 +202,7 @@ Acceptance:
 |---|---|---|
 | Claimed shop | Owner updated stock, or replied "yes" to a find card | Shop confirmed |
 | Official | Shop's own website or official online store page | Official |
-| User report | Goshuin stamp answer "Yes, found it" | Visitor report |
+| User report | Goshuin stamp answer "Found [item]? Yes" | Visitor report |
 | Social post | RED / Instagram post (link kept) | Social post |
 
 **Freshness** (lenient):
@@ -229,7 +242,7 @@ Acceptance:
 
 ## 11. Analytics events
 
-`app_opened`, `search_submitted`, `tags_edited`, `results_viewed`, `shop_opened`, `go_tapped`, `compare_used`, `find_card_sent`, `find_card_replied`, `stamp_collected` (found value), `event_opened`. No personal data in events.
+`app_opened`, `search_submitted`, `tags_edited`, `results_viewed`, `shop_opened`, `go_tapped`, `compare_used`, `find_card_sent`, `find_card_replied`, `collect_tapped`, `stamp_collected`, `stamp_answers_submitted` (which questions answered, found value), `event_opened`. No personal data in events.
 
 ## 11b. Launch plan
 Expect 30–50 approved places, almost none claimed.
@@ -284,7 +297,7 @@ North star: **stamps collected per week** (someone went out, reached a shop, lef
 |---|---|---|---|
 | North star | Stamps / week | `count(stamp_collected)` per week | Growing |
 | 2 | Search-to-Go rate | `go_tapped` after search ÷ `search_submitted` | ≥ 30% |
-| 2 | Found rate | stamps with found = yes ÷ stamps on item trips | ≥ 60% |
+| 2 | Found rate | stamps with found = yes ÷ stamps with a find intent | ≥ 60% |
 | 1 | Browse share | sessions with event/category tap and no search ÷ sessions | ≥ 40% |
 | 1 | 7-day return | users with `app_opened` within 7 days of first use | ≥ 25% |
 | 3 | Fresh-lead share | shops in results with a lead < 30 days | Rising |

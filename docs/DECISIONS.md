@@ -4,6 +4,10 @@ Newest first. One line for what, one for why. Change a decision by adding a new 
 
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-10 | Stamp first, questions after (all skippable) | Asking before the reward loses people at the gate; the stamp is the north star |
+| 2026-12-10 | Stamp questions: Open today? · private like slider (5 steps, no default) · How Japanese? · "Found [item]?" only when she came from Find (find intent kept 24 h on device) | Most visits are browsing, so the item question only shows when it applies; like level stays private to keep "no star ratings" |
+| 2026-12-10 | Seasonal map layer (sakura first): Could | Fits the attractions framing; cheap version later, no invented bloom status |
+| 2026-12-10 | Pitch correction: BBG Sakura Matsuri has not run since 2019; don't cite it as a current event | Verified in search; events need a source and check date |
 | 2026-12-10 | Product framing: a guide to Japanese attractions in NYC first (Browse = goal 1); finding a specific item is the Find mode (goal 2) | Aya's intent all along; most trips start as browsing; the item pain point lives inside Find |
 | 2026-12-10 | v1 places: Japanese shops, Japanese-brand chains (Muji, Daiso, Uniqlo), tea/sweets/bakeries, cultural spots, events. No ordinary restaurants. Area: Manhattan, Brooklyn, Queens | Culture and experiences, not meals; restaurants are too many to review and already covered by Google/Yelp |
 | 2026-12-10 | Goshuin stamp + book promoted from Should to Must; north star = stamps collected per week | It is the only v1 source of fresh visitor leads, which the Must list depends on; the only way to measure whether a recommended trip succeeded; works without shop owners; small scope after simplification |
