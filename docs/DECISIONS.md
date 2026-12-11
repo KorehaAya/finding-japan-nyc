@@ -4,6 +4,14 @@ Newest first. One line for what, one for why. Change a decision by adding a new 
 
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-10 | Aya confirmed: own `shops.name` (typed at approval) and the 500 m GPS accuracy cap | Both [Confirm] rows below are now final |
+| 2026-12-10 | `search_shops` and `answer_stamp` are Postgres RPCs; only `collect-stamp` is an edge function (it may refresh coordinates with the Places key) | No secrets needed, one less network hop, logic stays next to RLS |
+| 2026-12-10 | `shops.name` = our own curated name typed at approval (from the shop's sign/website), not a Places cache **[Confirm]** | Stamps, the book (offline) and search rows need a name without a Places call each time; Places name/hours still shown live on the shop page |
+| 2026-12-10 | Stamp: GPS accuracy worse than 500 m → "turn on Precise Location", no stamp **[Confirm]** | Without a cap, a 5 km Wi-Fi fix would pass the `distance − accuracy ≤ 500` rule from anywhere |
+| 2026-12-10 | Stamp questions answerable once, within 7 days of the stamp | Keeps reports close to the visit; stops later edits gaming votes |
+| 2026-12-10 | Visitor "Found?" reports go public at once (status approved, confidence 0.6); "not found" stored as a lead with found = false | PRD §8: stamp reports skip review; 2+ newer "not found" → "Reported missing" |
+| 2026-12-10 | Tradition vote 1 = traditional … 5 = modern/fusion, mapped to 0..1; spectrum shown with 3+ votes, else admin value, else hidden | Same direction as the spectrum (0 = traditional) |
+| 2026-12-10 | All table privileges granted explicitly; TRUNCATE revoked from API roles | This Supabase project grants nothing by default, and TRUNCATE would skip RLS |
 | 2026-12-10 | M1 (backend core) approved | Pitch round 3 accepted with cost ceilings and coverage goal |
 | 2026-12-10 | Cost limits: OpenAI hard limit $50/month (+ alert $30); Google ceiling $20/month enforced by daily API quotas, budgets only alert | Aya has $100/month OpenAI credit; Google has no hard spend cap, quotas are the real stop |
 | 2026-12-10 | Coverage: as many places as possible; all obvious ones required (100% of Aya's known list, every chain branch); 30 is only the floor | A guide that misses famous places loses trust on first open |

@@ -73,11 +73,11 @@ Never commit real values. Never paste keys into chat; Aya sets them in the dashb
 
 Supabase project: **"Aya's Project"**, ref `tnjxxxzwdtcyykrnnmdw`, region us-east-2.
 
-## 5. Data model (draft, Claude builds it)
+## 5. Data model (built in M1: `supabase/migrations/`; this is the summary)
 
 ```
 profiles        id (= auth.users.id), display_name, role: user | shop_owner | admin
-shops           id, place_id UNIQUE, lat, lng, coords_fetched_at, name_cache?*,
+shops           id, place_id UNIQUE, name (own curated name)*, lat, lng, coords_fetched_at, borough,
                 category (grocery, stationery, books_manga, anime_games, home_goods,
                           japanese_brand, bakery_sweets, cafe_tea, culture_spot, other),
                 -- v1 scope: no ordinary restaurants; area Manhattan + Brooklyn + Queens
@@ -103,19 +103,19 @@ shop_claims     id, shop_id, user_id, status: pending | approved | rejected, evi
 ingest_queue    id, kind: shop | sighting | event, raw jsonb, ai jsonb,
                 status: pending | approved | rejected, reviewed_by, created_at
 ```
-\* `name_cache` only if allowed by the Places docs; otherwise fetch live.
+\* `name` is typed at approval from the shop's sign or website, not copied from Places; live Places name/address/hours still come from `place-details`. Sightings use review status pending | approved | rejected ("Unverified" is derived from `social` source). Full column list: `lib/database.types.ts`.
 
 RLS: public read for approved shops/sightings/events; users write only their own saves, stamps, find cards; shop owners read/reply to sends for shops they claimed; admin role for ingest_queue.
 
-## 6. Edge functions (Claude builds them)
+## 6. Edge functions and RPCs (Claude builds them; shapes in `docs/API.md`)
 
 | Function | Input → output |
 |---|---|
 | `search-parse` | `{ q }` → `{ mode: item | category, category?, item_name?, tags[] }` via OpenAI |
-| `search` | `{ tags[], category?, item_name?, near? }` → shops with best sighting, ranked by source level, recency, distance |
+| `search_shops` (Postgres RPC, not an edge function) | `{ p_tags, p_item?, p_category?, p_lat?, p_lng?, p_radius_m? }` → shops with best sighting, ranked by match, age, source level, recency, distance |
 | `place-details` | `{ place_id }` → live name, address, hours, open now, Google Maps link (field mask, short cache) |
 | `collect-stamp` | `{ shop_id, lat, lng, accuracy_m, find_item? }` → checks `distance_m - accuracy_m <= 500` against fresh shop coords, writes the stamp (one per shop per NYC day), returns stamp + whether to ask question 4 |
-| `answer-stamp` | `{ stamp_id, open_status?, like_level?, tradition_vote?, found? }` → owner only, once; adds a `user_report` sighting if found = yes; flags shop for review if closed/moved; updates tradition |
+| `answer_stamp` (Postgres RPC) | `{ stamp_id, open_status?, like_level?, tradition_vote?, found? }` → owner only, once; adds a `user_report` sighting if found = yes; flags shop for review if closed/moved; updates tradition |
 | `send-find-card` | card + shop ids → rows in `find_card_sends` (+ notification later) |
 | `discover-shops` (admin) | runs Places Text Search queries by category × borough → `ingest_queue`, then OpenAI classifies: Japanese-related?, category, tradition, why_go tags |
 | `extract` (admin) | pasted URL text or post text → sighting or event JSON → `ingest_queue` |
