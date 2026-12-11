@@ -4,6 +4,7 @@ Newest first. One line for what, one for why. Change a decision by adding a new 
 
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-10 | Aya confirmed: own `shops.name` (typed at approval) and the 500 m GPS accuracy cap | Both [Confirm] rows below are now final |
 | 2026-12-10 | `search_shops` and `answer_stamp` are Postgres RPCs; only `collect-stamp` is an edge function (it may refresh coordinates with the Places key) | No secrets needed, one less network hop, logic stays next to RLS |
 | 2026-12-10 | `shops.name` = our own curated name typed at approval (from the shop's sign/website), not a Places cache **[Confirm]** | Stamps, the book (offline) and search rows need a name without a Places call each time; Places name/hours still shown live on the shop page |
 | 2026-12-10 | Stamp: GPS accuracy worse than 500 m → "turn on Precise Location", no stamp **[Confirm]** | Without a cap, a 5 km Wi-Fi fix would pass the `distance − accuracy ≤ 500` rule from anywhere |

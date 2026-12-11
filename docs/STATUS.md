@@ -23,7 +23,7 @@ In progress: nothing.
 
 ## Next up
 
-1. **Aya:** review and merge the PR for `claude/m1-backend-core`. Confirm the two **[Confirm]** rows dated 2026-12-10 in `docs/DECISIONS.md` (own `shops.name`; accuracy cap 500 m).
+1. Done 2026-12-10: Aya confirmed own `shops.name` and the 500 m accuracy cap; PR #1 merged.
 2. **Aya:** make yourself admin once you've signed in the first time: Supabase → SQL editor → `update profiles set role = 'admin' where id = (select id from auth.users where email = 'YOUR_EMAIL');`
 3. **Aya:** Supabase → Authentication → URL Configuration: set Site URL to the Vercel URL and add `http://localhost:3000/**` to Redirect URLs (needed for magic links).
 4. **Claude (next session), M1 continued:**
