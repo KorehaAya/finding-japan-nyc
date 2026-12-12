@@ -21,7 +21,7 @@ Status of each endpoint: **live** = deployed and tested at the database level; *
 | Category motifs | `from("stamp_motifs")` | none | live |
 | Saves | `from("saves")` | signed in | live |
 | Parse a search query (AI tags) | `functions.invoke("search-parse")` | none | planned |
-| Live shop details (Places) | `functions.invoke("place-details")` | none | planned |
+| ~~Live shop details (Places)~~ | — | — | dropped for v1: hours come from `shops.hours_*` (next migration) |
 
 Expected outcomes (too far, already collected…) come back as `{ ok: false, error }` with HTTP 200 so the UI can show a message. HTTP 4xx/5xx means a bug or missing sign-in.
 
@@ -195,6 +195,6 @@ await supabase.from("saves").delete().match({ target_type: "shop", target_id: sh
 
 **search-parse** `{ q }` → `{ mode: "item" | "category", category?, item_name?, tags: string[] }`. Times out at 5 s → use the keyword fallback above. Empty or nonsense input is not sent to the AI.
 
-**place-details** `{ place_id }` → `{ name, address, open_now, hours: string[], maps_url, attribution }`. On failure show our own fields and "Details unavailable".
+**place-details**: dropped for v1 (no Google). See `docs/DECISIONS.md` 2026-12-12.
 
 **discover-shops** (admin): fills `ingest_queue`. Admin review UI reads `ingest_queue` directly (admin role only).

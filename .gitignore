@@ -31,3 +31,5 @@ data/discovery/*
 !data/discovery/known_places.csv
 !data/discovery/rubric.md
 !data/discovery/NOTICE.md
+!data/discovery/report.md
+!data/discovery/candidates_*.jsonl

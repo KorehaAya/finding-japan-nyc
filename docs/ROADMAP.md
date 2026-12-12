@@ -6,7 +6,7 @@ Dates come once the submission deadline is set. Estimates assume Aya works most 
 
 | Milestone | What | Who | Estimate | Done when |
 |---|---|---|---|---|
-| M0 Setup | Repo, docs, Supabase, Vercel, Google + OpenAI keys | Aya, Claude | 1 day | Keys in place, `docs/STATUS.md` says M0 done |
+| M0 Setup | Repo, docs, Supabase, Vercel, OpenAI key (no Google in v1) | Aya, Claude | 1 day | Keys in place, `docs/STATUS.md` says M0 done |
 | M1 Backend core | Schema + RLS, auth, shop discovery + admin review, search, place details, stamp check, `docs/API.md` | Claude | 1–2 sessions | All Phase 1 functions answer with real data |
 | M2 Frontend core | Next.js app: S1–S5, shop page, goshuin stamp + book | Codex | 3–5 days | Must acceptance criteria pass on a phone |
 | M3 Alpha | Dot runs the 5-task script; fix P0/P1 | Aya + Dot, Claude for bugs | 1 day | No open P0/P1 |
@@ -42,7 +42,9 @@ Dates come once the submission deadline is set. Estimates assume Aya works most 
 | Claude | Pro plan already paid. M1: 1–2 sessions; bug fixing in M3–M5: 1–2 sessions | $0 extra | Stop at usage limit or turn on usage credits with a cap |
 | Codex | Aya's existing OpenAI/ChatGPT plan | $0 extra | — |
 | OpenAI API | Search tags + shop classification with a small model | A few dollars at most (approximate); Aya's account has $100/month free API credit | Project **hard** spend limit $50/month (requests get 429 after it) + alert at $30 |
-| Google Maps Platform | Maps JS + Places, within the monthly free calls per SKU | $0 expected | **Ceiling $20/month** via per-API daily request quotas (Maps JS loads, Text Search, Place Details) set with a buffer below it, plus budget alerts at 50/90/100%. Google has no built-in hard spend cap; budgets only alert. |
+| Map tiles | OpenFreeMap public instance (no key, no request limits) | $0 | Fallback: self-host Protomaps PMTiles (a few $/month) |
+| Google Maps Platform | Not used in v1; optional adapter later | $0 | If enabled: $20/month ceiling via daily quotas |
+| Codex | Discovery runs, hi-fi, frontend | First full discovery + hi-fi ≈ 6% of one Codex reset | — |
 | Supabase, Vercel | Free tiers | $0 | — |
 
 ## Decision gates
