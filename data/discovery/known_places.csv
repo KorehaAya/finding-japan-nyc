@@ -1,0 +1,25 @@
+name,area,borough,type,split,note
+Kinokuniya New York,"1073 6th Ave, Bryant Park",Manhattan,books_manga,tune,
+MUJI Fifth Avenue,"475 5th Ave, Midtown",Manhattan,japanese_brand,tune,
+Daiso Manhattan,"220 E 57th St, Midtown East",Manhattan,japanese_brand,tune,
+Uniqlo Fifth Avenue,"666 5th Ave, Midtown",Manhattan,japanese_brand,tune,
+Sunrise Mart Midtown,"12 E 41st St, Midtown",Manhattan,grocery,tune,East Village (Stuyvesant St) branch is reported closed
+Katagiri Japanese Grocery,"224 E 59th St, Midtown East",Manhattan,grocery,tune,also 370 Lexington Ave
+Japan Society,"333 E 47th St, Midtown East",Manhattan,culture_spot,tune,
+Japan Village,"934 3rd Ave, Industry City, Sunset Park",Brooklyn,grocery,tune,market hall; Sunrise Mart + Daiso + BOOKOFF inside
+Midoriya (Williamsburg),"167 N 9th St, Williamsburg",Brooklyn,grocery,tune,
+Kettl Matcha Sen Mon Ten,"38 Norman Ave, Greenpoint",Brooklyn,cafe_tea,tune,
+Sakura-Ya,"73-05 Austin St, Forest Hills",Queens,grocery,tune,
+Daiso Flushing,"Shops at Skyview, 40-24 College Point Blvd, Flushing",Queens,japanese_brand,tune,
+BOOKOFF New York,"49 W 45th St, Midtown",Manhattan,books_manga,test,hard: no Japan keyword in name
+K. Minamoto,"604 5th Ave, Midtown",Manhattan,bakery_sweets,test,hard: old 509 Madison Ave address is permanently closed
+Beard Papa's East Village,"11 St Marks Pl, 2nd floor, East Village",Manhattan,bakery_sweets,test,hard: Japanese chain with English name
+Dainobu,"498 6th Ave, Greenwich Village",Manhattan,grocery,test,status not re-checked
+MUJI Williamsburg,"200 Wythe Ave, Williamsburg",Brooklyn,japanese_brand,test,
+Midoriya Japanese Market (Park Slope),"60 5th Ave, Park Slope",Brooklyn,grocery,test,
+Kettl Greenpoint,"70 Greenpoint Ave, Greenpoint",Brooklyn,cafe_tea,test,hard: no Japan keyword in name
+Ten Ichi Mart,"118 Smith St, Boerum Hill",Brooklyn,grocery,test,hard; status not re-checked
+Japanese Hill-and-Pond Garden (Brooklyn Botanic Garden),"990 Washington Ave, Prospect Heights",Brooklyn,culture_spot,test,hard: a garden inside a larger place
+The Noguchi Museum,"9-01 33rd Rd, Long Island City",Queens,culture_spot,test,hard: Japanese-American artist museum
+Fujisan Japanese Market,"22-56 31st St, Astoria",Queens,grocery,test,
+Taiyo Foods,"45-08 44th St, Sunnyside",Queens,grocery,test,status not re-checked
