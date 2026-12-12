@@ -29,6 +29,7 @@ In progress: nothing.
 4. **Claude (next session), M1 continued:**
    a. Apply the small pending migration that splits the `stamp_motifs` admin policy (the Supabase connector asked for confirmation and timed out; SQL is in the session notes below).
    b. HTTP smoke test of `collect-stamp` (this session's sandbox couldn't reach supabase.co).
+   c0. **Open-data import first** (PLAN §7 step 0): Overture + Foursquare OS Places → funnel → AI classify → match Google `place_id` → review queue. Needs only `OPENAI_API_KEY` for the classify step; add `website`/`instagram` columns to `shops` if missing.
    c. `place-details`, `discover-shops` (need `GOOGLE_PLACES_API_KEY`), `search-parse` (needs `OPENAI_API_KEY`); then daily quota numbers for Aya's Google console; finish `docs/API.md`.
    d. Gate check (ROADMAP): all obvious places covered, 30+ approved floor, tags 8/10.
 5. **Aya (in parallel):** OpenAI project + hard limit $50 / alert $30; Google Cloud keys + Map ID + budget alerts; server keys into Supabase Edge Function secrets; Vercel ↔ GitHub link. Checklist: `docs/PLAN.md` §9.

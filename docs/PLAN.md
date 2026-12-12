@@ -117,12 +117,27 @@ RLS: public read for approved shops/sightings/events; users write only their own
 | `collect-stamp` | `{ shop_id, lat, lng, accuracy_m, find_item? }` → checks `distance_m - accuracy_m <= 500` against fresh shop coords, writes the stamp (one per shop per NYC day), returns stamp + whether to ask question 4 |
 | `answer_stamp` (Postgres RPC) | `{ stamp_id, open_status?, like_level?, tradition_vote?, found? }` → owner only, once; adds a `user_report` sighting if found = yes; flags shop for review if closed/moved; updates tradition |
 | `send-find-card` | card + shop ids → rows in `find_card_sends` (+ notification later) |
-| `discover-shops` (admin) | runs Places Text Search queries by category × borough → `ingest_queue`, then OpenAI classifies: Japanese-related?, category, tradition, why_go tags |
+| `discover-shops` (admin) | second source after the open-data import (step 0 in §7): runs Places Text Search (IDs only) by category × neighborhood for places the open data missed → `ingest_queue`, then OpenAI classifies: Japanese-related?, category, tradition, why_go tags |
 | `extract` (admin) | pasted URL text or post text → sighting or event JSON → `ingest_queue` |
 | `refresh-coords` (cron, monthly) | re-fetch lat/lng for all shops (30-day rule) |
 
 ## 7. Content pipeline (the DFD "content side", made real)
 
+0. **Open-data candidates (first source, $0, storable).** Overture Places (includes part of Foursquare OS Places; CDLA-Permissive-2.0 / Apache-2.0) and Foursquare OS Places (Apache-2.0) give names, coordinates, categories, `website`, `instagram`, `date_refreshed`, `date_closed`. These may be stored permanently (unlike Places content). Run offline once (DuckDB over the GeoParquet files), not in an edge function. Funnel:
+   1. **Area:** polygon of Manhattan + Brooklyn + Queens.
+   2. **Drop dead rows:** `date_closed` set → drop; `date_refreshed` older than 2 years → keep but low priority.
+   3. **Candidate if any signal hits:**
+      - Brand list (Muji, Daiso, Uniqlo, Kinokuniya, …; Overture `brand` field).
+      - Name keywords list (Japan, Nippon, Tokyo, Kyoto, Osaka, matcha, mochi, wagashi, …) or Japanese script (kana/kanji regex) in the name.
+      - Website on a `.jp` domain or with a Japanese keyword in the domain; Instagram handle with a keyword.
+      - Category is Japanese-specific (e.g. Japanese restaurant) → only kept if it also looks like tea, sweets, bakery or a shop, because ordinary restaurants are out of v1.
+   4. **Dedupe** Overture vs Foursquare: same normalized name within 50 m.
+   5. **AI classifies** each candidate from name, categories, website, Instagram handle, address → Japanese attraction yes/no, our category, confidence, why-go draft. Optional for 0.5–0.8 confidence: fetch the official homepage title/description once.
+   6. **Match to Google:** Text Search IDs only with "name + address" (free) → `place_id`, used only for live details on the Google map. No match → keep the shop, live details hidden.
+   7. **Review:** sorted by confidence; Aya bulk-approves the high ones.
+   - Website and Instagram are stored as **official links** on the shop (source level "Official") and shown as "Official site / Instagram" on the shop page. Instagram is never scraped; posts only enter through the paste-and-extract step (3 below).
+   - Keyword and brand lists grow from misses in the recall check below.
+   - Attribution: show "Contains data from Foursquare OS Places and Overture Maps" in the app's credits; keep the Apache-2.0 notice in the repo.
 1. Discover places with Places Text Search, field mask `places.id` only (Text Search Essentials IDs Only = free, unlimited), queries = category × neighborhood across Manhattan, Brooklyn, Queens (e.g. "Japanese grocery East Village", "Japanese garden Brooklyn", "Japanese cultural center Manhattan"). Dedupe by place_id, then Place Details for candidates only.
    Coverage goal: as many real places as possible, and **all the obvious ones**:
    - Aya lists 20–30 places she knows → 100% must end up approved (anything discovery misses is added by hand, and the miss is used to add queries).
