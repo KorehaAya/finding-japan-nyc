@@ -181,7 +181,7 @@ Acceptance:
 - Approve / edit / reject; every record keeps source URL, level, date.
 
 Acceptance:
-- [ ] Nothing reaches the public map without approval (except shop owner updates and stamp reports, which follow §8).
+- [ ] Nothing reaches the public map without approval (except shop owner updates, stamp reports, and hours read from the official site with confidence ≥ 0.8, shown as "Hours per official site · checked <date>").
 - [ ] Admin pages require the admin role.
 
 ### F12 Accounts

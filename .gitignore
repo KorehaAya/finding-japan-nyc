@@ -33,3 +33,9 @@ data/discovery/*
 !data/discovery/NOTICE.md
 !data/discovery/report.md
 !data/discovery/candidates_*.jsonl
+
+# enrichment outputs are small; scratch stays local
+data/enrich/*
+!data/enrich/hours_*.jsonl
+!data/enrich/events_*.jsonl
+!data/enrich/report.md

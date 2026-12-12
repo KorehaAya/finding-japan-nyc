@@ -36,7 +36,7 @@ In progress: nothing.
    g. Gate check (ROADMAP): all obvious places covered (known list 100% after manual adds), 30+ approved floor, tags 8/10.
 5. **Aya:** merge PR #3 (discovery); OpenAI project + hard limit $50 / alert $30, key into Supabase Edge Function secrets; Vercel ↔ GitHub link. **No Google Cloud setup needed.**
 6. **Aya:** deadline; finish Figma hi-fi (Codex task `docs/codex/hifi.md`); review the 449 candidates once imported.
-7. **Codex:** after the hi-fi PR merges: app scaffold + S1 map with MapLibre behind `lib/map/`, auth (prompt from the PM chat).
+7. **Codex:** hours + events run `docs/codex/enrich.md` (can start now on the candidates file). After the hi-fi PR merges: app scaffold + S1 map with MapLibre behind `lib/map/`, auth (prompt from the PM chat).
 
 ## Blockers / open questions
 
