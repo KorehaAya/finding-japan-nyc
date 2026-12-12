@@ -14,7 +14,7 @@ Figma file: given by Aya in the prompt. Tools needed: Figma MCP `use_figma` and 
 - Trust comes from **source + date** → every lead shows a source badge (Shop confirmed / Official / Visitor report / Social post) and "seen X days ago". Old leads are greyed, not hidden.
 - Browsing trips go well; specific-item trips fail → the home screen is for browsing (events first), search is one tap away.
 
-**Interaction pattern (same everywhere).** Map on top, half sheet from the bottom, main actions in the thumb zone. Mobile first, frame size **402 × 874**. Google Maps attribution visible on every map view.
+**Interaction pattern (same everywhere).** Map on top, half sheet from the bottom, main actions in the thumb zone. Mobile first, frame size **402 × 874**. Map attribution "© OpenStreetMap contributors · OpenFreeMap" visible on every map view. Go opens Google Maps by URL.
 
 **Scope of v1 places.** Manhattan, Brooklyn, Queens. Japanese shops, Japanese-brand chains, tea/sweets/bakeries, cultural spots, events. No ordinary restaurants.
 

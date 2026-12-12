@@ -48,25 +48,26 @@ One interaction pattern everywhere: map on top, half sheet from the bottom, main
 ## 4. Architecture
 
 - **Frontend:** Next.js (App Router, TypeScript, Tailwind) on Vercel. PWA manifest so it can be added to the home screen.
-- **Map:** Google Maps JavaScript API, vector map with a Map ID (custom style, tilt ~45–60°, 3D buildings). React wrapper: `@vis.gl/react-google-maps`. Markers: AdvancedMarker with custom HTML for event icons and pins.
+- **Map:** MapLibre GL JS with OpenFreeMap vector tiles (OpenStreetMap data, no key, 3D buildings in the "liberty" style), custom style JSON for the hi-fi look (paper base, ink lines, sakura layer). Behind a `lib/map/` interface so a Google Maps adapter can be plugged in later. If the free public tiles ever become a problem: self-host Protomaps PMTiles on cheap object storage.
 - **Backend:** Supabase: Postgres, Auth (email magic link; maybe anonymous sign-in for first use), Row Level Security, Storage (find card photos), Edge Functions (Deno) for anything that needs a secret key.
 - **AI:** OpenAI API (structured outputs / JSON schema). Only called from edge functions.
-- **Places:** Google Places API (New), only from edge functions with a server key.
+- **Places data:** open data (Overture Maps, Foursquare OS Places) judged by Codex and approved by Aya; stored permanently in our database. No Google Places in v1.
+- **Directions:** "Go" opens Google Maps (or Apple Maps on iOS if Aya prefers later) via a Maps URL; no key, nothing from Google is shown inside the app.
 
-### Google terms that shape the design (verified Dec 2026)
+### Map and data sources (changed 2026-12-12, see DECISIONS)
 
-- Places content must not be shown on a non-Google map. → The map is Google Maps, not MapLibre.
-- `place_id` may be stored long term. Lat/lng from Places may be cached for **30 days max**. → Store `place_id` + our own fields; refresh coordinates with a monthly job; fetch name, address, hours live (Place Details with a field mask) when a shop page opens.
-- Keep Google attribution visible.
+- Basemap: OpenStreetMap via OpenFreeMap tiles. Attribution "© OpenStreetMap contributors · OpenFreeMap" always visible on the map.
+- Places: Overture Maps (CDLA-Permissive-2.0 / Apache-2.0) and Foursquare OS Places (Apache-2.0); credit in the app's About page and `data/discovery/NOTICE.md`. Names, coordinates, address, website, Instagram are ours to keep.
+- Hours: from the official website (Codex reads it, stores text + source URL + checked date) or set by the claimed shop; shown as "Hours per official site · checked <date>". Visitor "Open today?" answers flag changes.
+- Google: not used in v1. Kept possible: `lib/map/` adapter for Google Maps JS, nullable `shops.place_id`. If ever enabled, Google's terms apply again (Places content only on a Google map, place_id-only storage, $20 ceiling via daily quotas).
 
 ### Keys and secrets
 
 | Secret | Where |
 |---|---|
 | `OPENAI_API_KEY` | Supabase Edge Function secrets |
-| `GOOGLE_PLACES_API_KEY` (server key, restricted to Places API New) | Supabase Edge Function secrets |
-| `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` (browser key, restricted by HTTP referrer) | Vercel env + `.env.local` |
-| `NEXT_PUBLIC_GOOGLE_MAP_ID` | Vercel env + `.env.local` |
+| `NEXT_PUBLIC_MAP_STYLE_URL` (public, default OpenFreeMap liberty) | Vercel env + `.env.local` |
+| Google keys | Not used in v1 (only if the optional adapter is enabled later) |
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Vercel env + `.env.local` |
 
 Never commit real values. Never paste keys into chat; Aya sets them in the dashboards.
@@ -77,7 +78,9 @@ Supabase project: **"Aya's Project"**, ref `tnjxxxzwdtcyykrnnmdw`, region us-eas
 
 ```
 profiles        id (= auth.users.id), display_name, role: user | shop_owner | admin
-shops           id, place_id UNIQUE, name (own curated name)*, lat, lng, coords_fetched_at, borough,
+shops           id, place_id? UNIQUE (optional, future Google adapter), source: overture | foursquare | manual | claimed, source_id,
+                name (own curated name)*, address, website?, instagram?, lat, lng, borough,
+                hours_text?, hours_source_url?, hours_checked_at?,
                 category (grocery, stationery, books_manga, anime_games, home_goods,
                           japanese_brand, bakery_sweets, cafe_tea, culture_spot, other),
                 -- v1 scope: no ordinary restaurants; area Manhattan + Brooklyn + Queens
@@ -103,7 +106,7 @@ shop_claims     id, shop_id, user_id, status: pending | approved | rejected, evi
 ingest_queue    id, kind: shop | sighting | event, raw jsonb, ai jsonb,
                 status: pending | approved | rejected, reviewed_by, created_at
 ```
-\* `name` is typed at approval from the shop's sign or website, not copied from Places; live Places name/address/hours still come from `place-details`. Sightings use review status pending | approved | rejected ("Unverified" is derived from `social` source). Full column list: `lib/database.types.ts`.
+\* `name` starts from the open-data name and Aya can correct it at approval. Coordinates are ours (open data) and need no refresh job. Sightings use review status pending | approved | rejected ("Unverified" is derived from `social` source). Full column list: `lib/database.types.ts`.
 
 RLS: public read for approved shops/sightings/events; users write only their own saves, stamps, find cards; shop owners read/reply to sends for shops they claimed; admin role for ingest_queue.
 
@@ -113,13 +116,14 @@ RLS: public read for approved shops/sightings/events; users write only their own
 |---|---|
 | `search-parse` | `{ q }` → `{ mode: item | category, category?, item_name?, tags[] }` via OpenAI |
 | `search_shops` (Postgres RPC, not an edge function) | `{ p_tags, p_item?, p_category?, p_lat?, p_lng?, p_radius_m? }` → shops with best sighting, ranked by match, age, source level, recency, distance |
-| `place-details` | `{ place_id }` → live name, address, hours, open now, Google Maps link (field mask, short cache) |
+| ~~`place-details`~~ | Dropped for v1 (no Google). Hours come from `shops.hours_*`. |
 | `collect-stamp` | `{ shop_id, lat, lng, accuracy_m, find_item? }` → checks `distance_m - accuracy_m <= 500` against fresh shop coords, writes the stamp (one per shop per NYC day), returns stamp + whether to ask question 4 |
 | `answer_stamp` (Postgres RPC) | `{ stamp_id, open_status?, like_level?, tradition_vote?, found? }` → owner only, once; adds a `user_report` sighting if found = yes; flags shop for review if closed/moved; updates tradition |
 | `send-find-card` | card + shop ids → rows in `find_card_sends` (+ notification later) |
-| `discover-shops` (admin) | second source after the open-data import (step 0 in §7): runs Places Text Search (IDs only) by category × neighborhood for places the open data missed → `ingest_queue`, then OpenAI classifies: Japanese-related?, category, tradition, why_go tags |
+| `import-candidates` (admin script, run by Claude) | Codex's `candidates_*.jsonl` → `ingest_queue` (source, source_id, name, address, lat/lng, website, Instagram, AI verdict) for Aya's review |
+| `refresh-hours` (Codex task, monthly) | read each approved shop's official site → `hours_text`, `hours_source_url`, `hours_checked_at` |
 | `extract` (admin) | pasted URL text or post text → sighting or event JSON → `ingest_queue` |
-| `refresh-coords` (cron, monthly) | re-fetch lat/lng for all shops (30-day rule) |
+| ~~`refresh-coords`~~ | Dropped: coordinates are open data we own. |
 
 ## 7. Content pipeline (the DFD "content side", made real)
 
@@ -133,12 +137,12 @@ RLS: public read for approved shops/sightings/events; users write only their own
       - Category is Japanese-specific (e.g. Japanese restaurant) → only kept if it also looks like tea, sweets, bakery or a shop, because ordinary restaurants are out of v1.
    4. **Dedupe** Overture vs Foursquare: same normalized name within 50 m.
    5. **AI classifies** each candidate from name, categories, website, Instagram handle, address → Japanese attraction yes/no, our category, confidence, why-go draft. Optional for 0.5–0.8 confidence: fetch the official homepage title/description once.
-   6. **Match to Google:** Text Search IDs only with "name + address" (free) → `place_id`, used only for live details on the Google map. No match → keep the shop, live details hidden.
+   6. **No Google matching in v1.** Location errors (e.g. a Brooklyn address geocoded in Manhattan) are fixed by Aya at review.
    7. **Review:** sorted by confidence; Aya bulk-approves the high ones.
    - Website and Instagram are stored as **official links** on the shop (source level "Official") and shown as "Official site / Instagram" on the shop page. Instagram is never scraped; posts only enter through the paste-and-extract step (3 below).
    - Keyword and brand lists grow from misses in the recall check below.
    - Attribution: show "Contains data from Foursquare OS Places and Overture Maps" in the app's credits; keep the Apache-2.0 notice in the repo.
-1. Discover places with Places Text Search, field mask `places.id` only (Text Search Essentials IDs Only = free, unlimited), queries = category × neighborhood across Manhattan, Brooklyn, Queens (e.g. "Japanese grocery East Village", "Japanese garden Brooklyn", "Japanese cultural center Manhattan"). Dedupe by place_id, then Place Details for candidates only.
+1. **Filling gaps** (places missing from open data, e.g. new shops): Aya adds by hand in `/admin`; later a "Suggest a place" button; Codex extracts places from pasted lists and posts. Optional future: Google IDs-only search through the adapter.
    Coverage goal: as many real places as possible, and **all the obvious ones**:
    - Aya lists 20–30 places she knows → 100% must end up approved (anything discovery misses is added by hand, and the miss is used to add queries).
    - Brand queries for Japanese chains (Muji, Daiso, Uniqlo, …) return every branch in the three boroughs.
@@ -163,9 +167,9 @@ No invented stock claims about real shops. Anything seeded by hand for demos is 
 - [x] Supabase project, connected (MCP)
 - [x] Vercel account, connected (MCP)
 - [ ] Vercel ↔ GitHub link (Account Settings → Authentication)
-- [ ] Google Cloud: billing on; enable Maps JavaScript API + Places API (New); browser key (HTTP referrer limits) + server key (Places only); Map ID (vector, tilt on); **daily request quotas** per API (Claude gives the numbers in M1) so the month can't pass the $20 ceiling; budget alerts at 50/90/100%
+- [ ] ~~Google Cloud~~: not needed for v1 (optional adapter later)
 - [ ] OpenAI: project for this app, project key, **hard spend limit $50/month** (Enforce) + alert at $30
-- [ ] Put server keys in Supabase → Edge Functions → Secrets; public keys in Vercel env and `.env.local`
+- [ ] Put `OPENAI_API_KEY` in Supabase → Edge Functions → Secrets; public values in Vercel env and `.env.local`
 - [ ] Figma hi-fi for S1, S5, S3 (sets colors and type for the app)
 - [ ] 2–3 beta testers lined up
 
