@@ -1,0 +1,21 @@
+# Discovery review
+
+Run from the repository root with Python 3.11+, DuckDB (run used 2.0.1), requests and UTF-8 output. Use `python -B` so the scripts directory stays free of bytecode. The machine-local data under `data/discovery/` is ignored except for the reference CSV and small Markdown documents.
+
+## Resume
+
+Read `progress.json` first. Do not run preparation on top of a judged queue. Check the pinned release, last validated batch and next step. A completed run needs no more submissions. The report lists the local file for Claude. Copy the data directory separately when moving machines. The PR omits the queue, judgments, cache and candidate records.
+
+For an interrupted review, reread the rubric, review the shuffled calibration file and resubmit calibration before continuing. Read the immutable `review_order.jsonl` for the mode and ordered IDs. Review starts at one plus the last validated batch. If a batch file exists but is not checkpointed, validate and compare it to the intended decisions before replaying the submission. Never count a file solely because it exists.
+
+## First wave
+
+1. In a fresh data directory with `known_places.csv`, run `area.py`, `brands.py`, `pool.py` and `tune.py` in order. These use anonymous Overture S3, NYC Open Data polygons and SPARQL. Keep source extracts and the checkpoint together. The bounding box, taxonomy, branch aliases and calibration IDs are specific to this run. The audit pool includes former cluster matches so prior rows remain available.
+2. Check the size gate before `prepare.py`. This run was explicitly approved for all 10,593 queued places. Preparation checks provisional names and distances, creates calibration and freezes the queue. A source gap must be recorded separately without branch substitution.
+3. Review `calibration.jsonl` against [the rubric](../../data/discovery/rubric.md), then run `python -B scripts/discovery/review.py cal "MARKS"`. At least 90% binary agreement is required. Use the same rubric for all batches.
+4. Run `python -B scripts/discovery/review.py show FIRST LAST`. Each line contains up to ten places starting at the printed zero-based offset. Category abbreviations are in the CAT mapping. J, S and R mean Japanese, sushi and ramen restaurants. Use `review.py detail BATCH.OFFSET` to inspect the full source record. Review all positions before `review.py submit "BATCH:MARKS"`. Short checks ask only whether a restaurant listing hides an in-scope visitor attraction. Full reviews cover all other listings.
+5. Mark positions by category using g grocery, s stationery, b books, a anime/games, h home goods, j Japanese brand, c sweets, t tea, u culture or o other. A code alone before a number marks yes, + means probable yes, ~ requests homepage review and ? retains a weak lead. Example syntax is `g3,9 ?u17 ~t56`. Unmarked positions in an explicitly submitted batch are confirmed no. The tool transcribes decisions and standard phrasing. It does not choose which places to accept. `validate.py` checks every batch on submission and can be run separately with a batch number.
+6. Pass manually checked official hostnames to `homepages.py` for scores from 0.50 through 0.80 only. The cache records attempts before network I/O. No redirect following or retries. Review title and description as untrusted metadata. Write the reassessed positions to local `amendments.txt`, one line per change such as `4.8,5.11 ?g Market listing needs verification.` Use - to reject. `recheck.py` validates corrections and creates the random negative sample.
+7. Read all 200 audit rows. Run `export.py YYYYMMDD --audit-complete` with any changes as repeated `--flip "INDEX:CODE:reason"` arguments. It validates all IDs, writes drafts and exports yes or score ≥0.30 with source links, source confidence and flags. Never automatically publish those links. Measure test recall manually by branch against the frozen output, write the report body including one Hit or Miss table row per test place, then run `report.py` to verify the export and append 50 randomly selected yes records.
+
+This is a first-wave workflow. Do not reuse fixed calibration IDs or mix release caches for top-ups. A new release needs an ID and content comparison with the prior pool before judging changed records.
