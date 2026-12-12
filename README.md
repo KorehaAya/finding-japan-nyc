@@ -16,3 +16,8 @@ UX final project (UXing in the Wild). Work in progress.
 ## Setup
 1. `cp .env.example .env.local` and fill in the values.
 2. Real keys go only in `.env.local`, Vercel env vars and Supabase secrets.
+3. Run `npm ci`, then `npm run dev`. Open [the map](http://localhost:3000) or the [design preview](http://localhost:3000/design-preview).
+
+The app reads `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` for events, categories and email sign-in. Supabase must allow the app origin as a redirect URL. The map uses `NEXT_PUBLIC_MAP_STYLE_URL` and defaults to OpenFreeMap Liberty. The preview runs without these settings.
+
+Before opening a PR, run `npm run build`, `npm run lint` and `npm run typecheck`.

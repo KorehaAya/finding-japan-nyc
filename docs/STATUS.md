@@ -2,13 +2,19 @@
 
 Update this file at the end of every work session, so the next session (Aya, Claude or Codex) can start without re-reading the chat.
 
-**Last updated:** 2026-12-12 · by Claude (open-map stack and discovery) and Codex (hi-fi design handoff)
+**Last updated** 2026-12-12 · Codex · S1 map and email sign-in
 
-### Hi-fi preview ready for review
+### S1 ready for review on `codex/app-s1`
+
+The app at `/` shares the Washi & Sumi theme with `/design-preview`. The MapLibre adapter in `lib/map/` styles Liberty, starts at NYC and moves to the device location or Midtown. Events come from the approved upcoming rows in Supabase. The category chips use `search_shops`. Free-text search still has no backend connection. The account sheet handles email magic links, session restoration and sign-out. The install manifest, [data credits](../app/about/page.tsx) and directions helper are in place. No backend changes.
+
+Build, lint and typecheck passed. Chrome checks covered 320–1366px layouts, location allowed and denied, map and data retries, event expiry, category selection, auth redirects and the preview. The live events query returned zero rows. [Phone screenshots](screenshots/app-s1/) show the real empty state and city view, a labeled event fixture and the sign-in form. Auth responses were simulated locally. Real email delivery and a physical phone pass remain untested.
+
+### Hi-fi preview
 
 Aya selected **A · Washi & Sumi**. The [Midtown map](https://www.figma.com/design/8a2aWrNpgXrmc2RlBwUNf1/UX---FinalProject-WireFrame?node-id=61-887) adds cherry groves and Sat, Mar 27 as a sample spring date. The B comparison and original low-fidelity page remain available in Figma. [Review the screens and components](design/README.md) for S1, S5, S3, S8 and the goshuin book.
 
-The `codex/hifi` branch adds the isolated `/design-preview` route, theme tokens, 14 artwork pairs and 12 screenshots. All places and leads are fictional. The illustrated maps and Figma frames show “© OpenStreetMap contributors · OpenFreeMap”. S3 Go opens a Google Maps directions URL with sample Midtown coordinates. Other preview interactions use local state. No backend changes. Build, lint and typecheck passed. Chrome checks covered 402 × 874 layouts, comparing results, claimed shop controls, optional answers and touch navigation. Claude reviews the draft PR and Aya decides when to merge.
+PR #4 added `/design-preview`, theme tokens, 14 artwork pairs and 12 screenshots. All preview places and leads are fictional. The illustrated maps and Figma frames show “© OpenStreetMap contributors · OpenFreeMap”. S3 Go opens a Google Maps directions URL with sample Midtown coordinates. Other preview interactions use local state.
 
 
 ## Where things stand
@@ -43,7 +49,7 @@ In progress: nothing.
    g. Gate check (ROADMAP): all obvious places covered (known list 100% after manual adds), 30+ approved floor, tags 8/10.
 5. **Aya:** merge PR #3 (discovery); OpenAI project + hard limit $50 / alert $30, key into Supabase Edge Function secrets; Vercel ↔ GitHub link. **No Google Cloud setup needed.**
 6. **Aya:** deadline; finish Figma hi-fi (Codex task `docs/codex/hifi.md`); review the 449 candidates once imported.
-7. **Codex:** hours + events run `docs/codex/enrich.md` (can start now on the candidates file). After the hi-fi PR merges: app scaffold + S1 map with MapLibre behind `lib/map/`, auth (prompt from the PM chat).
+7. **Codex** · After S1 review, wire free-text search and results when `search-parse` is ready. The full S2 event card and its actions are still ahead.
 
 ## Blockers / open questions
 
@@ -51,7 +57,6 @@ In progress: nothing.
 - Anonymous sign-in or email only (currently email only)
 - Claim verification method
 - Stamp naming in Japanese copy
-- Visual direction (after Figma hi-fi)
 - Motif art for the 10 categories (until then the seal is text only)
 
 ## Session notes
