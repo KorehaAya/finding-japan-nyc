@@ -2,7 +2,7 @@
 
 Update this file at the end of every work session, so the next session (Aya, Claude or Codex) can start without re-reading the chat.
 
-**Last updated:** 2026-12-10 (evening) · by Claude
+**Last updated:** 2026-12-11 · by Claude (PM chat: open-data import added to next steps)
 
 ## Where things stand
 
@@ -24,8 +24,8 @@ In progress: nothing.
 ## Next up
 
 1. Done 2026-12-10: Aya confirmed own `shops.name` and the 500 m accuracy cap; PR #1 merged.
-2. **Aya:** make yourself admin once you've signed in the first time: Supabase → SQL editor → `update profiles set role = 'admin' where id = (select id from auth.users where email = 'YOUR_EMAIL');`
-3. **Aya:** Supabase → Authentication → URL Configuration: set Site URL to the Vercel URL and add `http://localhost:3000/**` to Redirect URLs (needed for magic links).
+2. Done 2026-12-10: admin account `ayaluo0626@gmail.com` invited from the dashboard and set to `role = admin` (accept the invite email to sign in).
+3. Done 2026-12-10: Auth URL configuration: Site URL `http://localhost:3000`, redirect `http://localhost:3000/**`. **Add the Vercel URL to both once the site is deployed.**
 4. **Claude (next session), M1 continued:**
    a. Apply the small pending migration that splits the `stamp_motifs` admin policy (the Supabase connector asked for confirmation and timed out; SQL is in the session notes below).
    b. HTTP smoke test of `collect-stamp` (this session's sandbox couldn't reach supabase.co).
