@@ -2,13 +2,13 @@
 
 Update this file at the end of every work session, so the next session (Aya, Claude or Codex) can start without re-reading the chat.
 
-**Last updated:** 2026-12-12 · by Codex (S1 design review)
+**Last updated:** 2026-12-12 · by Codex (hi-fi design handoff)
 
-### S1 decision pending
+### Hi-fi preview ready for review
 
-On `codex/hifi`, the unlinked `/design-preview` route compares A (Washi & Sumi) and B (Modern Tokyo). [Compare S1 in Figma](https://www.figma.com/design/8a2aWrNpgXrmc2RlBwUNf1/UX---FinalProject-WireFrame?node-id=61-871) and [review the empty states](https://www.figma.com/design/8a2aWrNpgXrmc2RlBwUNf1/UX---FinalProject-WireFrame?node-id=61-1265). The maps are static illustrations. Search, location and events use samples only. The repository wireframes folder had only a placeholder, so the reference was Figma Page 1 and the matching UX project wireframes.
+Aya selected **A · Washi & Sumi**. The [Midtown map](https://www.figma.com/design/8a2aWrNpgXrmc2RlBwUNf1/UX---FinalProject-WireFrame?node-id=61-887) adds cherry groves and Sat, Mar 27 as a sample spring date. The B comparison and original low-fidelity page remain available in Figma. [Review the screens and components](design/README.md) for S1, S5, S3, S8 and the goshuin book.
 
-Build, typecheck and lint passed. Checked all four 402 × 874 frames and the local preview interactions. Wait for Aya to choose A or B before resuming `docs/codex/hifi.md` at step 3. No PR yet.
+The `codex/hifi` branch adds the isolated `/design-preview` route, theme tokens, 14 artwork pairs and 12 screenshots. All places and leads are fictional. The preview uses local state and illustrated maps. No backend changes. Build, lint and typecheck passed. Chrome checks covered 402 × 874 layouts, comparing results, claimed shop controls, optional answers and touch navigation. Claude reviews the draft PR and Aya decides when to merge.
 
 ## Where things stand
 

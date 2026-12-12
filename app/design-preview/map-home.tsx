@@ -1,5 +1,8 @@
 "use client";
 
+import Image from "next/image";
+import { useRouter } from "next/navigation";
+import garden from "../../docs/design/assets/empty.png";
 import { useState } from "react";
 import {
   IconAntennaBars5, IconArrowRight, IconBasket, IconBattery4Filled,
@@ -34,7 +37,7 @@ const events = [
   { id: "stall", title: "Makers Market", time: "Sun · 11 AM", glyph: IconBuildingStore, kind: "Market" },
 ] as const;
 
-function StatusBar() {
+export function StatusBar() {
   return <div className="status" aria-hidden="true">
     <span>9:41</span>
     <div className="flex items-center"><IconAntennaBars5 /><IconWifi /><IconBattery4Filled /></div>
@@ -70,6 +73,7 @@ export function MapHome({ direction, empty }: { direction: Direction; empty: boo
   const [category, setCategory] = useState("");
   const [notice, setNotice] = useState("");
   const noEvents = area === "nearby";
+  const router = useRouter();
   const modern = direction === "B";
   function revealAll() {
     setArea("city");
@@ -90,6 +94,7 @@ export function MapHome({ direction, empty }: { direction: Direction; empty: boo
           <div className="area">
             <IconMapPinFilled aria-hidden="true" />
             <div className="area-title">{area === "city" ? "New York City" : modern ? "Midtown, NYC" : "Midtown"}</div>
+            {!modern && area !== "city" && <time className="spring-date" dateTime="2027-03-27">Sat, Mar 27</time>}
           </div>
           <button className="profile" aria-label="Profile" onClick={() => setNotice("Hana · Sample profile")}>
             <IconUser />
@@ -106,7 +111,7 @@ export function MapHome({ direction, empty }: { direction: Direction; empty: boo
           ))}
           <span className="position" role="img" aria-label="Your sample location"><i /></span>
           {noEvents && <div className="no-events">
-            <IconCalendarEvent aria-hidden="true" />
+            {modern ? <IconCalendarEvent aria-hidden="true" /> : <Image src={garden} alt="" width={56} height={56} unoptimized />}
             <div><strong>No events nearby this week</strong>
               <button onClick={revealAll}>Show all NYC <IconArrowRight aria-hidden="true" /></button>
             </div>
@@ -142,6 +147,10 @@ export function MapHome({ direction, empty }: { direction: Direction; empty: boo
           event.preventDefault();
           const term = query.trim().toLowerCase();
           if (!term) return;
+          if (!modern && /\bmatcha\b/.test(term)) {
+            router.push("/design-preview?screen=results");
+            return;
+          }
           const match = events.find(item => (item.title + " " + item.kind).toLowerCase().includes(term));
           if (match && !noEvents) { setActive(match.id); setList(false); setNotice(""); }
           else setNotice("No matching sample events");

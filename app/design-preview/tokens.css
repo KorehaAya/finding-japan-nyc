@@ -16,6 +16,13 @@
   --text-tag: 12px;
   --text-chip: 13px;
   --text-control: 14px;
+  --text-date: 15px;
+  --text-body: 17px;
+  --text-subhead: 18px;
+  --text-book: 22px;
+  --text-stamp: 30px;
+  --radius-small: 8px;
+  --radius-card: 16px;
   --text-entry: 16px;
   --text-panel: 20px;
   --text-feature: 24px;
@@ -53,6 +60,14 @@
   --on-accent: #fff;
   --attribution: #354352;
   --halo: #fff;
+  --hairline: 2px;
+  --xs: 6px;
+  --inset: 10px;
+  --section: 24px;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
 }
 
 [data-direction="A"] {
@@ -73,6 +88,18 @@
   --raised: 0 -4px 24px #4a422722;
   --pin: 0 4px 8px #48231345;
   --ring: #233f6133;
+  --spring: #81374c;
+  --pink: #f8dedb;
+  --sage: #e0eee4;
+  --pine: #235541;
+  --faint: #f5e9ce;
+  --aged: #725012;
+  --sepia: #e6ddcc;
+  --stone: #eaeae6;
+  --wash: #e8edf3;
+  --scrim: #24202130;
+  --fold: linear-gradient(90deg, #cfbe9e40, #fffdf700 5%, #fffdf700 94%, #cfbe9e50);
+  --leaf: 0 8px 24px #5635131c;
   --fiber: url("./grain.png");
 }
 
