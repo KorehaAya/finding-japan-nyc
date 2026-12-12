@@ -37,6 +37,13 @@ const events = [
   { id: "stall", title: "Makers Market", time: "Sun · 11 AM", glyph: IconBuildingStore, kind: "Market" },
 ] as const;
 
+export function MapCredit() {
+  return <div className="credit">
+    <span>© OpenStreetMap contributors · OpenFreeMap</span>
+    <span className="sample">Sample data</span>
+  </div>;
+}
+
 export function StatusBar() {
   return <div className="status" aria-hidden="true">
     <span>9:41</span>
@@ -125,7 +132,7 @@ export function MapHome({ direction, empty }: { direction: Direction; empty: boo
           </div>}
         </div>
         <div className="map-base">
-          <div className="credit"><span>Google Maps</span><span className="sample">Sample data</span></div>
+          <MapCredit />
           <button className="locate" onClick={() => {
             setArea(empty ? "nearby" : "local"); setList(false); setActive(""); setNotice("Centered on your sample location");
           }}><IconLocationFilled aria-hidden="true" />Use my location</button>

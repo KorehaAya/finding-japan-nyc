@@ -2,7 +2,7 @@ import Image from "next/image";
 import { type ReactNode } from "react";
 import { IconArrowLeft, IconCheck, IconX } from "@tabler/icons-react";
 import washi from "./washi.webp";
-import { StatusBar } from "./map-home";
+import { MapCredit, StatusBar } from "./map-home";
 import { type Shop } from "./sample";
 import { motifSet } from "./motifs";
 
@@ -26,7 +26,7 @@ export function Shell({ children, header, controls, title }: {
   return <Phone label={title}>
     <div className="street-view" style={{ backgroundImage: `url("${washi.src}")` }}>
       <StatusBar />{header}{controls}
-      <div className="credit"><span>Google Maps</span><span className="sample">Sample data</span></div>
+      <MapCredit />
     </div>
     {children}
   </Phone>;

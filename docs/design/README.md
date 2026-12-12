@@ -24,4 +24,4 @@ Run `npm ci` and `npm run dev` from the repository root, then open the [preview 
 
 ## Preview boundaries
 
-The illustrated maps, events, location, shops, leads, counts and visits are samples. Map attribution shows its intended placement. Matching a search containing “matcha” in A opens a fixed example. Editing tags does not query inventory. Saving, comparing and answering questions use only local UI state. Refreshing clears changes. No live geolocation, directions, messages, check-ins or writes to Supabase occur.
+The illustrated maps, events, location, shops, leads, counts and visits are samples. Each map shows “© OpenStreetMap contributors · OpenFreeMap”. Go opens Google Maps directions in a new tab using the shop’s sample Midtown coordinates. Matching a search containing “matcha” in A opens a fixed example. Editing tags does not query inventory. Saving, comparing and answering questions use only local UI state. Refreshing clears changes. No live geolocation, messages, check-ins or writes to Supabase occur.

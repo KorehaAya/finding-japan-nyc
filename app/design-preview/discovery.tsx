@@ -107,7 +107,11 @@ export function ShopPage({ shop, onBack }: { shop: Shop; onBack?: () => void }) 
       </div>
       {expanded && <div className="expanded-note">Today’s hours and events are samples. Check with the shop before making a special trip.</div>}
       <div className="actions">
-        <Action onClick={() => setInfo("Directions are off for sample places.")}><IconLocationFilled />Go</Action>
+        <a className="action primary" target="_blank" rel="noopener noreferrer"
+          href={`https://www.google.com/maps/dir/?api=1&destination=${shop.lat},${shop.lng}`}
+          title={`Google Maps directions to ${shop.name} (sample location)`}>
+          <IconLocationFilled aria-hidden="true" />Go
+        </a>
         <Action secondary onClick={() => setSaved(!saved)}>{saved ? <IconBookmarkFilled /> : <IconBookmark />}{saved ? "Saved" : "Save"}</Action>
         {shop.claimed && <Action secondary onClick={() => setInfo("Sample question · Do you have Uji matcha tins today?")}><IconMessageCircle />Ask the shop</Action>}
       </div>
