@@ -4,6 +4,7 @@ Newest first. One line for what, one for why. Change a decision by adding a new 
 
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-12 | First-wave discovery judged by Codex (batches, fixed rubric, calibration ≥90% each session, ID coverage check); Claude imports | Uses Aya's frequently-reset Codex quota instead of Claude usage or API credit; keywords only rank, so small or non-obvious Japanese shops aren't dropped |
 | 2026-12-11 | Open data (Overture + Foursquare OS Places) is the first candidate source; Google IDs-only search fills gaps; website/Instagram stored as official links | Free, storable names and coords; two sources raise coverage; Google stays only for live details on the Google map |
 | 2026-12-11 | No extra Google accounts for trial credits; use the $300 trial on the main account if it is eligible | Multiple Maps billing accounts violate the Maps terms; Places content can't be stored anyway |
 | 2026-12-10 | Aya confirmed: own `shops.name` (typed at approval) and the 500 m GPS accuracy cap | Both [Confirm] rows below are now final |

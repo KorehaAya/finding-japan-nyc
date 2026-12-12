@@ -25,3 +25,9 @@ npm-debug.log*
 Thumbs.db
 *.tsbuildinfo
 next-env.d.ts
+
+# discovery data (open-data extracts, large); keep inputs Aya edits
+data/discovery/*
+!data/discovery/known_places.csv
+!data/discovery/rubric.md
+!data/discovery/NOTICE.md

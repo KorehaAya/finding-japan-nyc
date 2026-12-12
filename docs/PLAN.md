@@ -123,7 +123,7 @@ RLS: public read for approved shops/sightings/events; users write only their own
 
 ## 7. Content pipeline (the DFD "content side", made real)
 
-0. **Open-data candidates (first source, $0, storable).** Overture Places (includes part of Foursquare OS Places; CDLA-Permissive-2.0 / Apache-2.0) and Foursquare OS Places (Apache-2.0) give names, coordinates, categories, `website`, `instagram`, `date_refreshed`, `date_closed`. These may be stored permanently (unlike Places content). Run offline once (DuckDB over the GeoParquet files), not in an edge function. Funnel:
+0. **Open-data candidates (first source, $0, storable).** First wave is run by Codex: task `docs/codex/discovery-import.md` (keywords only rank, never drop; Codex judges in batches with a fixed rubric; Claude imports the result). Overture Places (includes part of Foursquare OS Places; CDLA-Permissive-2.0 / Apache-2.0) and Foursquare OS Places (Apache-2.0) give names, coordinates, categories, `website`, `instagram`, `date_refreshed`, `date_closed`. These may be stored permanently (unlike Places content). Run offline once (DuckDB over the GeoParquet files), not in an edge function. Funnel:
    1. **Area:** polygon of Manhattan + Brooklyn + Queens.
    2. **Drop dead rows:** `date_closed` set → drop; `date_refreshed` older than 2 years → keep but low priority.
    3. **Candidate if any signal hits:**

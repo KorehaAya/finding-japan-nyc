@@ -29,12 +29,12 @@ In progress: nothing.
 4. **Claude (next session), M1 continued:**
    a. Apply the small pending migration that splits the `stamp_motifs` admin policy (the Supabase connector asked for confirmation and timed out; SQL is in the session notes below).
    b. HTTP smoke test of `collect-stamp` (this session's sandbox couldn't reach supabase.co).
-   c0. **Open-data import first** (PLAN §7 step 0): Overture + Foursquare OS Places → funnel → AI classify → match Google `place_id` → review queue. Needs only `OPENAI_API_KEY` for the classify step; add `website`/`instagram` columns to `shops` if missing.
+   c0. **Open-data import:** Codex runs `docs/codex/discovery-import.md` and delivers `data/discovery/candidates_*.jsonl`; Claude then adds `website`/`instagram` columns to `shops` if missing, matches Google `place_id` (IDs only, free) and loads the review queue.
    c. `place-details`, `discover-shops` (need `GOOGLE_PLACES_API_KEY`), `search-parse` (needs `OPENAI_API_KEY`); then daily quota numbers for Aya's Google console; finish `docs/API.md`.
    d. Gate check (ROADMAP): all obvious places covered, 30+ approved floor, tags 8/10.
 5. **Aya (in parallel):** OpenAI project + hard limit $50 / alert $30; Google Cloud keys + Map ID + budget alerts; server keys into Supabase Edge Function secrets; Vercel ↔ GitHub link. Checklist: `docs/PLAN.md` §9.
 6. **Aya:** list 20–30 Japanese places you know in Manhattan/Brooklyn/Queens; deadline; Figma hi-fi for S1, S5, S3.
-7. **Codex:** can start now: Next.js scaffold, S1 map, auth, goshuin stamp (S8) + book against `docs/API.md` (search and stamp endpoints are live; search-parse and place-details still planned).
+7. **Codex:** first-wave discovery task `docs/codex/discovery-import.md` (needs Aya's `data/discovery/known_places.csv` with a tune/test split). Also can start now: Next.js scaffold, S1 map, auth, goshuin stamp (S8) + book against `docs/API.md` (search and stamp endpoints are live; search-parse and place-details still planned).
 
 ## Blockers / open questions
 
