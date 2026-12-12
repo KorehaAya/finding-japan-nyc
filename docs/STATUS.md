@@ -2,7 +2,13 @@
 
 Update this file at the end of every work session, so the next session (Aya, Claude or Codex) can start without re-reading the chat.
 
-**Last updated:** 2026-12-11 · by Claude (PM chat: open-data import added to next steps)
+**Last updated:** 2026-12-12 · by Codex (S1 design review)
+
+### S1 decision pending
+
+On `codex/hifi`, the unlinked `/design-preview` route compares A (Washi & Sumi) and B (Modern Tokyo). [Compare S1 in Figma](https://www.figma.com/design/8a2aWrNpgXrmc2RlBwUNf1/UX---FinalProject-WireFrame?node-id=61-871) and [review the empty states](https://www.figma.com/design/8a2aWrNpgXrmc2RlBwUNf1/UX---FinalProject-WireFrame?node-id=61-1265). The maps are static illustrations. Search, location and events use samples only. The repository wireframes folder had only a placeholder, so the reference was Figma Page 1 and the matching UX project wireframes.
+
+Build, typecheck and lint passed. Checked all four 402 × 874 frames and the local preview interactions. Wait for Aya to choose A or B before resuming `docs/codex/hifi.md` at step 3. No PR yet.
 
 ## Where things stand
 
