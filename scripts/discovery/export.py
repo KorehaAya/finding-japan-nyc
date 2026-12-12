@@ -49,6 +49,8 @@ def export(stamp, flips):
             next_step="Export candidates and generate report",
         )
     for n, b in enumerate(ORDER, 1):
+        if n <= progress.get("prior_batches", 0):
+            continue
         path = OUT / f"batch_{n:04}.jsonl"
         rows = read(path)
         original = json.dumps(rows)
@@ -94,6 +96,8 @@ def export(stamp, flips):
                 "tier3_rank",
             )
         }
+        if r.get("brand_name_ids"):
+            out["brand_name_ids"] = r["brand_name_ids"]
         out.update(
             j,
             source_confidence=r["confidence"],

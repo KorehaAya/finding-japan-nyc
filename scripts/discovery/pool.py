@@ -9,10 +9,11 @@ from urllib.parse import urlsplit
 
 import duckdb
 from area import D, progress, save
+from brand_names import BrandIndex
 from tiers import BATCH, CLUSTERS, COFFEE, JAPANESE, LIMIT, STOP, order
 
 assert "brands" in progress["finished"]
-brands = json.loads((D / "jp_brands.json").read_text())
+brands = BrandIndex.load()
 words = Path(__file__).with_name("keywords.txt").read_text(encoding="utf8").splitlines()
 keyword = re.compile(
     "|".join(re.escape(s.replace(" ", "")) for s in words if s), re.IGNORECASE
@@ -96,7 +97,7 @@ def signals(row):
         "cluster": bool(areas),
         "name": any(keyword.search(norm(n)) for n in variants),
         "script": any(script.search(n or "") for n in variants),
-        "brand": brands.get(brand.get("wikidata"), False),
+        "brand": brand.get("wikidata") in brands.ids,
         "brand_keyword": bool(keyword.search(norm(brand_name))),
         "jp_domain": any(h.endswith(".jp") for h in domains),
         "domain_keyword": any(keyword.search(norm(h)) for h in domains),
@@ -104,6 +105,10 @@ def signals(row):
     }
     # Preserve the previous canonical IDs when newly eligible records merge.
     row["_legacy_priority"] = sum(flags.values()) - int(bool(areas)) + int(legacy)
+    street = ((row["addresses"] or [None])[0] or {}).get("freeform")
+    if matches := brands.match(name, street):
+        row["brand_name_ids"] = matches
+        flags["brand"] = True
     flags["japanese_category"] = any(
         c.startswith("japanese_") or c in JAPANESE for c in cats
     )
@@ -147,59 +152,77 @@ def rows():
                 yield row
 
 
-if progress.get("batches"):
-    raise RuntimeError("Do not replace a queue with completed batches")
-save(stage="rebuilding_tiers")
-groups = defaultdict(list)
-raw = sorted(
-    rows(), key=lambda r: (-r["_legacy_priority"], -(r["confidence"] or 0), r["id"])
-)
-save("signals", before_dedupe=len(raw))
-for row in raw:
-    del row["_legacy_priority"]
-    group = groups[norm(row["name"]) or row["id"]]
-    for prev in group:
-        if distance(prev["lat"], prev["lng"], row["lat"], row["lng"]) <= 50:
-            prev["source_ids"].append(row["id"])
-            prev["sources"] = (prev["sources"] or []) + (row["sources"] or [])
-            for k, v in row["flags"].items():
-                prev["flags"][k] |= v
-            for k in ("website", "instagram", "address", "brand"):
-                prev[k] = prev[k] or row[k]
-            for k in ("clusters", "categories", "websites", "socials", "phones"):
-                prev[k] = sorted(set((prev[k] or []) + (row[k] or [])))
-            break
-    else:
-        group.append(row)
-pool = [r for group in groups.values() for r in group]
-order(pool)
-counts = Counter(r["tier"] for r in pool)
-queue = sum(r["to_judge"] for r in pool)
-rest = max(0, counts[3] - LIMIT)
-assert queue + rest + counts[None] == len(pool)
-with (
-    (D / "pool.tmp").open("w", encoding="utf8") as out,
-    (D / "tier3_rest.tmp").open("w", encoding="utf8") as deferred,
-):
-    for row in pool:
-        line = json.dumps(row, ensure_ascii=False)
-        print(line, file=out)
-        if row["tier"] == 3 and not row["to_judge"]:
-            print(line, file=deferred)
-for filename in ("pool", "tier3_rest"):
-    (D / f"{filename}.tmp").replace(D / f"{filename}.jsonl")
-save(
-    "pool",
-    pool=len(pool),
-    pool_boroughs=dict(Counter(r["borough"] for r in pool)),
-    flags=dict(Counter(k for r in pool for k, v in r["flags"].items() if v)),
-    tiers={str(t): counts[t] for t in (1, 2, 3)},
-    no_tier=counts[None],
-    tier3_limit=LIMIT,
-    tier3_rest=rest,
-    to_judge=queue,
-    batch_size=BATCH,
-    batches_needed=math.ceil(queue / BATCH),
-    stop_at=STOP,
-    stage="tune_check",
-)
+def merge(groups, rows_to_add):
+    for row in sorted(
+        rows_to_add,
+        key=lambda r: (-r["_legacy_priority"], -(r["confidence"] or 0), r["id"]),
+    ):
+        del row["_legacy_priority"]
+        group = groups[norm(row["name"]) or row["id"]]
+        for prev in group:
+            if distance(prev["lat"], prev["lng"], row["lat"], row["lng"]) <= 50:
+                prev["source_ids"].append(row["id"])
+                prev["sources"] = (prev["sources"] or []) + (row["sources"] or [])
+                for k, v in row["flags"].items():
+                    prev["flags"][k] |= v
+                if row.get("brand_name_ids"):
+                    prev["brand_name_ids"] = sorted(
+                        set(prev.get("brand_name_ids", [])) | set(row["brand_name_ids"])
+                    )
+                for k in ("website", "instagram", "address", "brand"):
+                    prev[k] = prev[k] or row[k]
+                for k in ("clusters", "categories", "websites", "socials", "phones"):
+                    prev[k] = sorted(set((prev[k] or []) + (row[k] or [])))
+                break
+        else:
+            group.append(row)
+
+    return [r for group in groups.values() for r in group]
+
+
+def store_pool(pool):
+    counts = Counter(r["tier"] for r in pool)
+    queue = sum(r["to_judge"] for r in pool)
+    rest = max(0, counts[3] - LIMIT)
+    assert queue + rest + counts[None] == len(pool)
+    with (
+        (D / "pool.tmp").open("w", encoding="utf8") as out,
+        (D / "tier3_rest.tmp").open("w", encoding="utf8") as deferred,
+    ):
+        for row in pool:
+            line = json.dumps(row, ensure_ascii=False)
+            print(line, file=out)
+            if row["tier"] == 3 and not row["to_judge"]:
+                print(line, file=deferred)
+    for filename in ("pool", "tier3_rest"):
+        (D / f"{filename}.tmp").replace(D / f"{filename}.jsonl")
+
+    return {
+        "pool": len(pool),
+        "pool_boroughs": dict(Counter(r["borough"] for r in pool)),
+        "flags": dict(Counter(k for r in pool for k, v in r["flags"].items() if v)),
+        "tiers": {str(t): counts[t] for t in (1, 2, 3)},
+        "no_tier": counts[None],
+        "tier3_limit": LIMIT,
+        "tier3_rest": rest,
+        "to_judge": queue,
+    }
+
+
+if __name__ == "__main__":
+    if progress.get("batches"):
+        raise RuntimeError("Use promote.py to extend a judged queue")
+    save(stage="rebuilding_tiers")
+    raw = list(rows())
+    save("signals", before_dedupe=len(raw))
+    pool = merge(defaultdict(list), raw)
+    order(pool)
+    stats = store_pool(pool)
+    save(
+        "pool",
+        **stats,
+        batch_size=BATCH,
+        batches_needed=math.ceil(stats["to_judge"] / BATCH),
+        stop_at=STOP,
+        stage="tune_check",
+    )

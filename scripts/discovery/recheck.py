@@ -51,7 +51,7 @@ def revise(data, changes):
         validate(b["ids"], read(path))
 
 
-def amendments(data):
+def amendments():
     changes = {}
     for line in (D / "amendments.txt").read_text(encoding="utf8").splitlines():
         positions, code, reason = line.split(" ", 2)
@@ -69,8 +69,25 @@ def recheck():
     data = source()
     assert decisions.keys() == data.keys()
     cache = json.loads((D / "homepage_cache.json").read_text(encoding="utf8"))
-    changes = amendments(data)
+    changes = amendments()
     todo = {k for k, d in decisions.items() if 0.5 <= d["confidence"] <= 0.8}
+    if progress.get("prior_batches"):
+        # Apply corrections to the appended batch only. Keep the original audit intact.
+        added = {
+            k for batch in ORDER[progress["prior_batches"] :] for k in batch["ids"]
+        }
+        changes = {k: v for k, v in changes.items() if k in added}
+        assert (todo | (cache.keys() & added)) <= changes.keys()
+        revise(data, changes)
+        assert all(not 0.5 <= d["confidence"] <= 0.8 for d in load().values())
+        save(
+            "brand_recheck",
+            homepage_attempts=len({v["host"] for v in cache.values()}),
+            homepage_200=sum(v["status"] == 200 for v in cache.values()),
+            stage="export",
+            next_step="Verify excluded sample and export candidates",
+        )
+        return
     assert (todo | cache.keys()) <= changes.keys(), [
         data[k]["name"] for k in todo - changes.keys()
     ]

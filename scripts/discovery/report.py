@@ -1,10 +1,11 @@
 """Verify the handoff and refresh the spot-check appendix after manual report review."""
 
+import hashlib
 import random
 from collections import Counter
 
 from recheck import SEED, load
-from review import D, progress, read, save, source
+from review import ORDER, OUT, D, progress, read, save, source, validate
 
 
 def cell(text):
@@ -14,6 +15,24 @@ def cell(text):
 def report():
     decisions = load()
     queue = source()
+    if "brand_delta" in progress["finished"]:
+        prior = progress["prior_batches"]
+        digest = hashlib.sha256()
+        for n in range(1, prior + 1):
+            digest.update((OUT / f"batch_{n:04}.jsonl").read_bytes())
+        assert digest.hexdigest() == progress["prior_judgment_sha256"]
+        assert ORDER[:prior] == read(D / "before_brands" / "review_order.jsonl")
+        assert [r["id"] for r in read(D / "promotions.jsonl")] == [
+            k for b in ORDER[prior:] for k in b["ids"]
+        ]
+    if "miss_audit" in progress["finished"]:
+        ids = [r["id"] for r in read(D / "miss_sample.jsonl")]
+        results = read(D / "miss_results.jsonl")
+        validate(ids, results)
+        assert len(ids) == progress["miss_size"] == 200 and set(ids).isdisjoint(queue)
+        assert (
+            sum(d["is_japanese_attraction"] for d in results) == progress["miss_hits"]
+        )
     candidates = read(D / progress["candidate_file"])
     expected = {
         k
@@ -61,7 +80,7 @@ def report():
     save(
         "report",
         stage="pr",
-        next_step="Open draft PR",
+        next_step="Push to existing PR" if progress.get("pr") else "Open draft PR",
         test_hits=sum(" | Hit | " in line for line in test_rows),
         test_size=len(test_rows),
         spot_checks=len(sample),
