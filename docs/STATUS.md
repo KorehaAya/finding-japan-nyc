@@ -2,7 +2,14 @@
 
 Update this file at the end of every work session, so the next session (Aya, Claude or Codex) can start without re-reading the chat.
 
-**Last updated:** 2026-12-12 · by Claude (PM chat: open-map stack, discovery done, next steps)
+**Last updated:** 2026-12-12 · by Claude (open-map stack and discovery) and Codex (hi-fi design handoff)
+
+### Hi-fi preview ready for review
+
+Aya selected **A · Washi & Sumi**. The [Midtown map](https://www.figma.com/design/8a2aWrNpgXrmc2RlBwUNf1/UX---FinalProject-WireFrame?node-id=61-887) adds cherry groves and Sat, Mar 27 as a sample spring date. The B comparison and original low-fidelity page remain available in Figma. [Review the screens and components](design/README.md) for S1, S5, S3, S8 and the goshuin book.
+
+The `codex/hifi` branch adds the isolated `/design-preview` route, theme tokens, 14 artwork pairs and 12 screenshots. All places and leads are fictional. The illustrated maps and Figma frames show “© OpenStreetMap contributors · OpenFreeMap”. S3 Go opens a Google Maps directions URL with sample Midtown coordinates. Other preview interactions use local state. No backend changes. Build, lint and typecheck passed. Chrome checks covered 402 × 874 layouts, comparing results, claimed shop controls, optional answers and touch navigation. Claude reviews the draft PR and Aya decides when to merge.
+
 
 ## Where things stand
 
