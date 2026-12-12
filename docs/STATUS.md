@@ -2,13 +2,14 @@
 
 Update this file at the end of every work session, so the next session (Aya, Claude or Codex) can start without re-reading the chat.
 
-**Last updated:** 2026-12-12 · by Codex (hi-fi design handoff)
+**Last updated:** 2026-12-12 · by Claude (open-map stack and discovery) and Codex (hi-fi design handoff)
 
 ### Hi-fi preview ready for review
 
 Aya selected **A · Washi & Sumi**. The [Midtown map](https://www.figma.com/design/8a2aWrNpgXrmc2RlBwUNf1/UX---FinalProject-WireFrame?node-id=61-887) adds cherry groves and Sat, Mar 27 as a sample spring date. The B comparison and original low-fidelity page remain available in Figma. [Review the screens and components](design/README.md) for S1, S5, S3, S8 and the goshuin book.
 
 The `codex/hifi` branch adds the isolated `/design-preview` route, theme tokens, 14 artwork pairs and 12 screenshots. All places and leads are fictional. The preview uses local state and illustrated maps. No backend changes. Build, lint and typecheck passed. Chrome checks covered 402 × 874 layouts, comparing results, claimed shop controls, optional answers and touch navigation. Claude reviews the draft PR and Aya decides when to merge.
+
 
 ## Where things stand
 
@@ -20,7 +21,7 @@ Done:
 - **2026-12-10 M1 session 1 (branch `claude/m1-backend-core`):**
   - Live database: 11 tables, enums, RLS, explicit grants, storage buckets (`stamp-art` public, `find-card-photos` private), 10 category stamp motifs seeded. Migrations in `supabase/migrations/` (match the live versions).
   - Auth: profile row created on sign-up (trigger). Email magic link is Supabase's default.
-  - `collect-stamp` edge function deployed (500 m rule, accuracy cap, one per NYC day, refreshes coords older than 30 days once the Places key exists).
+  - `collect-stamp` edge function deployed (500 m rule, accuracy cap, one per NYC day). Its Places coordinate refresh is obsolete after the open-map decision (step 4c).
   - `answer_stamp` and `search_shops` RPCs live.
   - Tested inside a rolled-back transaction: distance rule, too far / too rough, repeat collect, answer once, closed → flag, tradition votes, visitor report → search, "reported missing", RLS blocks (direct stamp insert, self-promote to admin, non-admin shop insert, anon calling `collect_stamp`, anon seeing pending shops). Supabase security advisor: only the intended `answer_stamp` note.
   - `lib/database.types.ts` generated; `docs/API.md` written (live + planned endpoints).
@@ -32,15 +33,17 @@ In progress: nothing.
 1. Done 2026-12-10: Aya confirmed own `shops.name` and the 500 m accuracy cap; PR #1 merged.
 2. Done 2026-12-10: admin account `ayaluo0626@gmail.com` invited from the dashboard and set to `role = admin` (accept the invite email to sign in).
 3. Done 2026-12-10: Auth URL configuration: Site URL `http://localhost:3000`, redirect `http://localhost:3000/**`. **Add the Vercel URL to both once the site is deployed.**
-4. **Claude (next session), M1 continued:**
-   a. Apply the small pending migration that splits the `stamp_motifs` admin policy (the Supabase connector asked for confirmation and timed out; SQL is in the session notes below).
-   b. HTTP smoke test of `collect-stamp` (this session's sandbox couldn't reach supabase.co).
-   c0. **Open-data import:** Codex runs `docs/codex/discovery-import.md` and delivers `data/discovery/candidates_*.jsonl`; Claude then adds `website`/`instagram` columns to `shops` if missing, matches Google `place_id` (IDs only, free) and loads the review queue.
-   c. `place-details`, `discover-shops` (need `GOOGLE_PLACES_API_KEY`), `search-parse` (needs `OPENAI_API_KEY`); then daily quota numbers for Aya's Google console; finish `docs/API.md`.
-   d. Gate check (ROADMAP): all obvious places covered, 30+ approved floor, tags 8/10.
-5. **Aya (in parallel):** OpenAI project + hard limit $50 / alert $30; Google Cloud keys + Map ID + budget alerts; server keys into Supabase Edge Function secrets; Vercel ↔ GitHub link. Checklist: `docs/PLAN.md` §9.
-6. **Aya:** list 20–30 Japanese places you know in Manhattan/Brooklyn/Queens; deadline; Figma hi-fi for S1, S5, S3.
-7. **Codex:** first-wave discovery task `docs/codex/discovery-import.md` (needs Aya's `data/discovery/known_places.csv` with a tune/test split). Also can start now: Next.js scaffold, S1 map, auth, goshuin stamp (S8) + book against `docs/API.md` (search and stamp endpoints are live; search-parse and place-details still planned).
+4. **Claude (next session), M1 continued — open-map stack (DECISIONS 2026-12-12):**
+   a. Apply the pending `motif_policies` migration (session notes below).
+   b. Migration `open_data_shops`: `shops.place_id` nullable; add `source`, `source_id` (unique per source), `address`, `website`, `instagram`, `hours_text`, `hours_source_url`, `hours_checked_at`; drop `coords_fetched_at` use. Same open-data fields on `ingest_queue` payload. Regenerate `lib/database.types.ts`; update `docs/API.md` (shop fields, no `place-details`).
+   c. `collect-stamp`: remove the Places coordinate refresh; coordinates come from `shops`. Redeploy and HTTP smoke test.
+   d. Import `data/discovery/candidates_20261212.jsonl` (449 rows: 259 yes, 190 possible, 24 closure flags) into `ingest_queue` with the AI verdict; known issues: Midoriya Park Slope geocoded in Manhattan, Kettl Matcha Sen Mon Ten and Fujisan missing (add by hand).
+   e. Give Aya a simple way to review before `/admin` exists (e.g. a Supabase view she can edit, or a sheet to tick, then approve in bulk).
+   f. `search-parse` (needs `OPENAI_API_KEY`).
+   g. Gate check (ROADMAP): all obvious places covered (known list 100% after manual adds), 30+ approved floor, tags 8/10.
+5. **Aya:** merge PR #3 (discovery); OpenAI project + hard limit $50 / alert $30, key into Supabase Edge Function secrets; Vercel ↔ GitHub link. **No Google Cloud setup needed.**
+6. **Aya:** deadline; finish Figma hi-fi (Codex task `docs/codex/hifi.md`); review the 449 candidates once imported.
+7. **Codex:** after the hi-fi PR merges: app scaffold + S1 map with MapLibre behind `lib/map/`, auth (prompt from the PM chat).
 
 ## Blockers / open questions
 

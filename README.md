@@ -9,7 +9,8 @@ UX final project (UXing in the Wild). Work in progress.
 ## Stack
 - Next.js on Vercel
 - Supabase (database, auth, edge functions)
-- Google Maps JavaScript API + Places API (New)
+- MapLibre GL + OpenFreeMap vector tiles (OpenStreetMap data); places from Overture Maps / Foursquare OS Places
+- "Go" hands off to Google Maps by URL; a Google Maps adapter can be added later
 - OpenAI API (turns a search into detail tags)
 
 ## Setup

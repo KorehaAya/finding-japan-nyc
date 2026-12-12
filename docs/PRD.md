@@ -75,11 +75,11 @@ Acceptance:
 - [ ] Location allowed → map centers on her within 3 s.
 - [ ] Location denied or unavailable → map centers on Midtown Manhattan, no error wall; distances are hidden; a small "Use my location" button stays available.
 - [ ] No events in view → a short line "No events nearby this week" with a "Show all NYC" action.
-- [ ] Google attribution visible at all times.
+- [ ] Map attribution ("© OpenStreetMap contributors · OpenFreeMap") visible at all times.
 
 ### F2 Events (S2)
 - Event card: photo, title, date and time, place, distance, why go, source and "updated X days ago".
-- Actions: Go (opens Google Maps directions), Save, See nearby shops.
+- Actions: Go (opens Google Maps directions by URL), Save, See nearby shops.
 
 Acceptance:
 - [ ] Past events never show on the map.
@@ -108,11 +108,11 @@ Acceptance:
 - [ ] Stale leads are visibly marked (see §8).
 
 ### F5 Shop page (S3)
-- Live from Places: name, address, hours, open now. Ours: why go tags, tradition spectrum, popularity, verified badge, item status (if she came from a search), shop events.
+- From our data: name, address, hours ("per official site · checked <date>", or set by the claimed shop), open now computed from those hours, official site / Instagram links. Ours: why go tags, tradition spectrum, popularity, verified badge, item status (if she came from a search), shop events.
 - Actions: Go, Save, Ask the shop (claimed shops only).
 
 Acceptance:
-- [ ] Places details load within 2 s or show a skeleton; if Places fails, show our own fields and a "Details unavailable" line.
+- [ ] Hours older than 90 days show "Hours may have changed"; no hours → "Hours not listed · Official site". 2+ recent visitor "Closed" answers show a warning until Aya reviews.
 - [ ] Tradition spectrum shows a position, never a numeric score; hidden until a shop has 3+ votes or an admin value.
 - [ ] Ask the shop is hidden (not disabled) for unclaimed shops.
 
@@ -167,8 +167,8 @@ Fold-out book like a real goshuincho: horizontal swipe, one stamp per page, date
 - Verified owners can edit why go, events, item updates, stamp design, and reply to find cards.
 
 Claim verification **[Confirm]**:
-1. **Auto:** sign-up email domain matches the shop's website domain from Places → verified after the email link is clicked.
-2. **Manual:** otherwise, admin calls the phone number listed on the shop's public Google listing and confirms a 6-digit code the owner sees in the app. (For the beta, Aya approves manually.)
+1. **Auto:** sign-up email domain matches the shop's website domain in our data → verified after the email link is clicked.
+2. **Manual:** otherwise, admin calls the phone number listed on the shop's official website or public listing and confirms a 6-digit code the owner sees in the app. (For the beta, Aya approves manually.)
 
 Acceptance:
 - [ ] Unverified claims change nothing public.
@@ -176,7 +176,7 @@ Acceptance:
 - [ ] One verified owner account per shop in v1.
 
 ### F11 Admin and content pipeline
-- Discovery: Places Text Search by category × borough → AI classification → review queue.
+- Discovery: open data (Overture, Foursquare OS Places) → Codex judges with a fixed rubric → review queue. Gaps: manual add, "Suggest a place", extraction from pasted lists/posts.
 - Extract: paste a URL's text or a post → AI extracts a lead or event → review queue.
 - Approve / edit / reject; every record keeps source URL, level, date.
 
@@ -230,8 +230,8 @@ Acceptance:
 - Notes and find cards are private between Hana and the shop.
 - No public profiles or public reviews in v1.
 - Real shops are never shown with invented stock data. Demo data is labeled "Sample data".
-- Google Places content: shown only on the Google map, with attribution; only `place_id` stored long term; coordinates refreshed within 30 days.
-- Cost guards: OpenAI project hard limit $50/month (on `project_spend_limit_exceeded` don't retry; fall back to keyword search), Google ceiling $20/month via daily API quotas + budget alerts, server-side caching where the terms allow, per-user rate limits on AI search (30/min) and find cards (5/day).
+- Open data credit: map attribution always visible; "Contains data from Overture Maps and Foursquare OS Places" in About. No Google Places content in v1.
+- Cost guards: OpenAI project hard limit $50/month (on `project_spend_limit_exceeded` don't retry; fall back to keyword search), Google not used in v1 (if the optional adapter is enabled later: $20/month ceiling via daily quotas), server-side caching where the terms allow, per-user rate limits on AI search (30/min) and find cards (5/day).
 
 ## 10. Non-functional
 
@@ -317,6 +317,6 @@ Milestones, estimates, cut line and post-submission plans: see `docs/ROADMAP.md`
 | Shops don't claim pages | Find card still useful as a record; Aya plays one or two shop owners for the demo |
 | AI tags wrong for Japanese product names | Editable tags; keyword fallback; test set of 10 queries |
 | Costs | Caps and rate limits (§9) |
-| Places terms | Google map only, attribution, store place_id only |
+| Open data gaps or errors | Aya fixes at review; manual add; "Suggest a place"; monthly Codex top-up runs |
 
 Open: deadline · anonymous sign-in · stamp naming · claim verification method · visual direction (after Figma hi-fi).
