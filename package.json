@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint app components lib",
+    "icons": "node scripts/icons/build.mjs",
+    "icons:check": "node scripts/icons/build.mjs --check",
+    "lint": "eslint app components lib scripts/icons",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -26,6 +28,7 @@
     "@types/react-dom": "^19.2.0",
     "eslint": "^9.39.0",
     "eslint-config-next": "^16.0.0",
+    "sharp": "0.35.6",
     "tailwindcss": "^4.1.0",
     "typescript": "^5.9.3"
   }

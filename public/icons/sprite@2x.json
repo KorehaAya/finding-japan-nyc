@@ -1,0 +1,590 @@
+{
+  "shop-grocery": {
+    "x": 4,
+    "y": 4,
+    "width": 48,
+    "height": 48,
+    "pixelRatio": 2
+  },
+  "pin-shop-grocery": {
+    "x": 100,
+    "y": 4,
+    "width": 88,
+    "height": 88,
+    "pixelRatio": 2
+  },
+  "pin-shop-grocery-selected": {
+    "x": 196,
+    "y": 4,
+    "width": 88,
+    "height": 88,
+    "pixelRatio": 2
+  },
+  "shop-stationery": {
+    "x": 292,
+    "y": 4,
+    "width": 48,
+    "height": 48,
+    "pixelRatio": 2
+  },
+  "pin-shop-stationery": {
+    "x": 388,
+    "y": 4,
+    "width": 88,
+    "height": 88,
+    "pixelRatio": 2
+  },
+  "pin-shop-stationery-selected": {
+    "x": 484,
+    "y": 4,
+    "width": 88,
+    "height": 88,
+    "pixelRatio": 2
+  },
+  "shop-books_manga": {
+    "x": 580,
+    "y": 4,
+    "width": 48,
+    "height": 48,
+    "pixelRatio": 2
+  },
+  "pin-shop-books_manga": {
+    "x": 676,
+    "y": 4,
+    "width": 88,
+    "height": 88,
+    "pixelRatio": 2
+  },
+  "pin-shop-books_manga-selected": {
+    "x": 772,
+    "y": 4,
+    "width": 88,
+    "height": 88,
+    "pixelRatio": 2
+  },
+  "shop-anime_games": {
+    "x": 868,
+    "y": 4,
+    "width": 48,
+    "height": 48,
+    "pixelRatio": 2
+  },
+  "pin-shop-anime_games": {
+    "x": 4,
+    "y": 100,
+    "width": 88,
+    "height": 88,
+    "pixelRatio": 2
+  },
+  "pin-shop-anime_games-selected": {
+    "x": 100,
+    "y": 100,
+    "width": 88,
+    "height": 88,
+    "pixelRatio": 2
+  },
+  "shop-home_goods": {
+    "x": 196,
+    "y": 100,
+    "width": 48,
+    "height": 48,
+    "pixelRatio": 2
+  },
+  "pin-shop-home_goods": {
+    "x": 292,
+    "y": 100,
+    "width": 88,
+    "height": 88,
+    "pixelRatio": 2
+  },
+  "pin-shop-home_goods-selected": {
+    "x": 388,
+    "y": 100,
+    "width": 88,
+    "height": 88,
+    "pixelRatio": 2
+  },
+  "shop-japanese_brand": {
+    "x": 484,
+    "y": 100,
+    "width": 48,
+    "height": 48,
+    "pixelRatio": 2
+  },
+  "pin-shop-japanese_brand": {
+    "x": 580,
+    "y": 100,
+    "width": 88,
+    "height": 88,
+    "pixelRatio": 2
+  },
+  "pin-shop-japanese_brand-selected": {
+    "x": 676,
+    "y": 100,
+    "width": 88,
+    "height": 88,
+    "pixelRatio": 2
+  },
+  "shop-bakery_sweets": {
+    "x": 772,
+    "y": 100,
+    "width": 48,
+    "height": 48,
+    "pixelRatio": 2
+  },
+  "pin-shop-bakery_sweets": {
+    "x": 868,
+    "y": 100,
+    "width": 88,
+    "height": 88,
+    "pixelRatio": 2
+  },
+  "pin-shop-bakery_sweets-selected": {
+    "x": 4,
+    "y": 196,
+    "width": 88,
+    "height": 88,
+    "pixelRatio": 2
+  },
+  "shop-cafe_tea": {
+    "x": 100,
+    "y": 196,
+    "width": 48,
+    "height": 48,
+    "pixelRatio": 2
+  },
+  "pin-shop-cafe_tea": {
+    "x": 196,
+    "y": 196,
+    "width": 88,
+    "height": 88,
+    "pixelRatio": 2
+  },
+  "pin-shop-cafe_tea-selected": {
+    "x": 292,
+    "y": 196,
+    "width": 88,
+    "height": 88,
+    "pixelRatio": 2
+  },
+  "shop-culture_spot": {
+    "x": 388,
+    "y": 196,
+    "width": 48,
+    "height": 48,
+    "pixelRatio": 2
+  },
+  "pin-shop-culture_spot": {
+    "x": 484,
+    "y": 196,
+    "width": 88,
+    "height": 88,
+    "pixelRatio": 2
+  },
+  "pin-shop-culture_spot-selected": {
+    "x": 580,
+    "y": 196,
+    "width": 88,
+    "height": 88,
+    "pixelRatio": 2
+  },
+  "shop-other": {
+    "x": 676,
+    "y": 196,
+    "width": 48,
+    "height": 48,
+    "pixelRatio": 2
+  },
+  "pin-shop-other": {
+    "x": 772,
+    "y": 196,
+    "width": 88,
+    "height": 88,
+    "pixelRatio": 2
+  },
+  "pin-shop-other-selected": {
+    "x": 868,
+    "y": 196,
+    "width": 88,
+    "height": 88,
+    "pixelRatio": 2
+  },
+  "event-tea_ceremony": {
+    "x": 4,
+    "y": 292,
+    "width": 48,
+    "height": 48,
+    "pixelRatio": 2
+  },
+  "pin-event-tea_ceremony": {
+    "x": 100,
+    "y": 292,
+    "width": 88,
+    "height": 88,
+    "pixelRatio": 2
+  },
+  "pin-event-tea_ceremony-selected": {
+    "x": 196,
+    "y": 292,
+    "width": 88,
+    "height": 88,
+    "pixelRatio": 2
+  },
+  "event-workshop": {
+    "x": 292,
+    "y": 292,
+    "width": 48,
+    "height": 48,
+    "pixelRatio": 2
+  },
+  "pin-event-workshop": {
+    "x": 388,
+    "y": 292,
+    "width": 88,
+    "height": 88,
+    "pixelRatio": 2
+  },
+  "pin-event-workshop-selected": {
+    "x": 484,
+    "y": 292,
+    "width": 88,
+    "height": 88,
+    "pixelRatio": 2
+  },
+  "event-class": {
+    "x": 580,
+    "y": 292,
+    "width": 48,
+    "height": 48,
+    "pixelRatio": 2
+  },
+  "pin-event-class": {
+    "x": 676,
+    "y": 292,
+    "width": 88,
+    "height": 88,
+    "pixelRatio": 2
+  },
+  "pin-event-class-selected": {
+    "x": 772,
+    "y": 292,
+    "width": 88,
+    "height": 88,
+    "pixelRatio": 2
+  },
+  "event-exhibition": {
+    "x": 868,
+    "y": 292,
+    "width": 48,
+    "height": 48,
+    "pixelRatio": 2
+  },
+  "pin-event-exhibition": {
+    "x": 4,
+    "y": 388,
+    "width": 88,
+    "height": 88,
+    "pixelRatio": 2
+  },
+  "pin-event-exhibition-selected": {
+    "x": 100,
+    "y": 388,
+    "width": 88,
+    "height": 88,
+    "pixelRatio": 2
+  },
+  "event-matsuri": {
+    "x": 196,
+    "y": 388,
+    "width": 48,
+    "height": 48,
+    "pixelRatio": 2
+  },
+  "pin-event-matsuri": {
+    "x": 292,
+    "y": 388,
+    "width": 88,
+    "height": 88,
+    "pixelRatio": 2
+  },
+  "pin-event-matsuri-selected": {
+    "x": 388,
+    "y": 388,
+    "width": 88,
+    "height": 88,
+    "pixelRatio": 2
+  },
+  "event-market": {
+    "x": 484,
+    "y": 388,
+    "width": 48,
+    "height": 48,
+    "pixelRatio": 2
+  },
+  "pin-event-market": {
+    "x": 580,
+    "y": 388,
+    "width": 88,
+    "height": 88,
+    "pixelRatio": 2
+  },
+  "pin-event-market-selected": {
+    "x": 676,
+    "y": 388,
+    "width": 88,
+    "height": 88,
+    "pixelRatio": 2
+  },
+  "event-performance": {
+    "x": 772,
+    "y": 388,
+    "width": 48,
+    "height": 48,
+    "pixelRatio": 2
+  },
+  "pin-event-performance": {
+    "x": 868,
+    "y": 388,
+    "width": 88,
+    "height": 88,
+    "pixelRatio": 2
+  },
+  "pin-event-performance-selected": {
+    "x": 4,
+    "y": 484,
+    "width": 88,
+    "height": 88,
+    "pixelRatio": 2
+  },
+  "event-film": {
+    "x": 100,
+    "y": 484,
+    "width": 48,
+    "height": 48,
+    "pixelRatio": 2
+  },
+  "pin-event-film": {
+    "x": 196,
+    "y": 484,
+    "width": 88,
+    "height": 88,
+    "pixelRatio": 2
+  },
+  "pin-event-film-selected": {
+    "x": 292,
+    "y": 484,
+    "width": 88,
+    "height": 88,
+    "pixelRatio": 2
+  },
+  "event-talk": {
+    "x": 388,
+    "y": 484,
+    "width": 48,
+    "height": 48,
+    "pixelRatio": 2
+  },
+  "pin-event-talk": {
+    "x": 484,
+    "y": 484,
+    "width": 88,
+    "height": 88,
+    "pixelRatio": 2
+  },
+  "pin-event-talk-selected": {
+    "x": 580,
+    "y": 484,
+    "width": 88,
+    "height": 88,
+    "pixelRatio": 2
+  },
+  "event-food_tasting": {
+    "x": 676,
+    "y": 484,
+    "width": 48,
+    "height": 48,
+    "pixelRatio": 2
+  },
+  "pin-event-food_tasting": {
+    "x": 772,
+    "y": 484,
+    "width": 88,
+    "height": 88,
+    "pixelRatio": 2
+  },
+  "pin-event-food_tasting-selected": {
+    "x": 868,
+    "y": 484,
+    "width": 88,
+    "height": 88,
+    "pixelRatio": 2
+  },
+  "event-seasonal": {
+    "x": 4,
+    "y": 580,
+    "width": 48,
+    "height": 48,
+    "pixelRatio": 2
+  },
+  "pin-event-seasonal": {
+    "x": 100,
+    "y": 580,
+    "width": 88,
+    "height": 88,
+    "pixelRatio": 2
+  },
+  "pin-event-seasonal-selected": {
+    "x": 196,
+    "y": 580,
+    "width": 88,
+    "height": 88,
+    "pixelRatio": 2
+  },
+  "event-family": {
+    "x": 292,
+    "y": 580,
+    "width": 48,
+    "height": 48,
+    "pixelRatio": 2
+  },
+  "pin-event-family": {
+    "x": 388,
+    "y": 580,
+    "width": 88,
+    "height": 88,
+    "pixelRatio": 2
+  },
+  "pin-event-family-selected": {
+    "x": 484,
+    "y": 580,
+    "width": 88,
+    "height": 88,
+    "pixelRatio": 2
+  },
+  "event-fireworks": {
+    "x": 580,
+    "y": 580,
+    "width": 48,
+    "height": 48,
+    "pixelRatio": 2
+  },
+  "pin-event-fireworks": {
+    "x": 676,
+    "y": 580,
+    "width": 88,
+    "height": 88,
+    "pixelRatio": 2
+  },
+  "pin-event-fireworks-selected": {
+    "x": 772,
+    "y": 580,
+    "width": 88,
+    "height": 88,
+    "pixelRatio": 2
+  },
+  "ui-location": {
+    "x": 868,
+    "y": 580,
+    "width": 48,
+    "height": 48,
+    "pixelRatio": 2
+  },
+  "ui-open_now": {
+    "x": 4,
+    "y": 676,
+    "width": 48,
+    "height": 48,
+    "pixelRatio": 2
+  },
+  "ui-hours": {
+    "x": 100,
+    "y": 676,
+    "width": 48,
+    "height": 48,
+    "pixelRatio": 2
+  },
+  "ui-website": {
+    "x": 196,
+    "y": 676,
+    "width": 48,
+    "height": 48,
+    "pixelRatio": 2
+  },
+  "ui-instagram": {
+    "x": 292,
+    "y": 676,
+    "width": 48,
+    "height": 48,
+    "pixelRatio": 2
+  },
+  "ui-directions": {
+    "x": 388,
+    "y": 676,
+    "width": 48,
+    "height": 48,
+    "pixelRatio": 2
+  },
+  "ui-save": {
+    "x": 484,
+    "y": 676,
+    "width": 48,
+    "height": 48,
+    "pixelRatio": 2
+  },
+  "ui-saved": {
+    "x": 580,
+    "y": 676,
+    "width": 48,
+    "height": 48,
+    "pixelRatio": 2
+  },
+  "ui-stamp": {
+    "x": 676,
+    "y": 676,
+    "width": 48,
+    "height": 48,
+    "pixelRatio": 2
+  },
+  "ui-book": {
+    "x": 772,
+    "y": 676,
+    "width": 48,
+    "height": 48,
+    "pixelRatio": 2
+  },
+  "ui-search": {
+    "x": 868,
+    "y": 676,
+    "width": 48,
+    "height": 48,
+    "pixelRatio": 2
+  },
+  "ui-filter": {
+    "x": 4,
+    "y": 772,
+    "width": 48,
+    "height": 48,
+    "pixelRatio": 2
+  },
+  "ui-list": {
+    "x": 100,
+    "y": 772,
+    "width": 48,
+    "height": 48,
+    "pixelRatio": 2
+  },
+  "ui-map": {
+    "x": 196,
+    "y": 772,
+    "width": 48,
+    "height": 48,
+    "pixelRatio": 2
+  },
+  "ui-share": {
+    "x": 292,
+    "y": 772,
+    "width": 48,
+    "height": 48,
+    "pixelRatio": 2
+  }
+}
