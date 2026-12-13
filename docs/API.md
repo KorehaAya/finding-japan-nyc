@@ -21,7 +21,7 @@ Status of each endpoint: **live** = deployed and tested at the database level; *
 | Events on the map | `from("events")` | none | live (10 events imported 2026-12-12, pending review) |
 | Category motifs | `from("stamp_motifs")` | none | live |
 | Saves | `from("saves")` | signed in | live |
-| Parse a search query (AI tags) | `functions.invoke("search-parse")` | none | planned |
+| Parse a search query (AI tags) | `functions.invoke("search-parse")` | none | live |
 | ~~Live shop details (Places)~~ | — | — | dropped for v1: the shop page reads `shops` (hours from official sites) |
 
 Expected outcomes (too far, already collected…) come back as `{ ok: false, error }` with HTTP 200 so the UI can show a message. HTTP 4xx/5xx means a bug or missing sign-in.
@@ -170,6 +170,51 @@ RLS returns only her own stamps. Cache them on the device for offline pages.
 
 ---
 
+## search-parse (F3)
+
+Turns what she typed (English, Japanese or Chinese) into filters for `search_shops`.
+
+```ts
+const { data, error } = await supabase.functions.invoke("search-parse", { body: { q: "uji matcha tin for a gift" } });
+// data:
+// { mode: "item", category: "grocery", item_name: "Uji Matcha Tin",
+//   tags: ["uji", "matcha", "green tea", "tin", "gift"], source: "ai", fallback: false }
+```
+
+| Field | Meaning |
+|---|---|
+| `mode` | `item` (a product) or `category` (a kind of place) |
+| `category` | one `shop_category`, or `null` |
+| `item_name` | short English item name (item mode), else `null` |
+| `tags` | 0–6 lowercase English tags (item mode); always `[]` in category mode |
+| `source` | `ai`, `cache` (same query seen in the last 30 days), `fallback`, `skipped` |
+| `fallback` | `true` → show the quiet note **"Showing simple matches."** |
+| `reason` | only when not from the AI: `empty`, `nonsense`, `timeout`, `ai_unavailable`, `rate_limited` |
+
+Then search:
+
+```ts
+if (data.mode === "category") {
+  rpc("search_shops", { p_category: data.category, p_lat, p_lng });           // tags are []
+} else {
+  rpc("search_shops", { p_tags: data.tags, p_item: data.item_name, p_lat, p_lng }); // leave p_category out
+}
+```
+
+Use `category` in item mode only for the "no results" offer (PRD F3: "show shops in the same category nearby"): `rpc("search_shops", { p_category: data.category, … })`. Until item leads exist, item searches return 0 shops, so this offer is what she'll see.
+
+**UI rules (PRD F3)**
+- Call it on submit (Enter / search button), not on every keystroke. Answers usually take about 1 s; show tags when they arrive.
+- Show `tags` as chips. × removes a tag and re-runs `search_shops` with the remaining tags (no new parse). "+ Add detail" appends her words as a tag, also without a new parse.
+- **Empty or nonsense input** (`source: "skipped"`): don't search; keep the search bar open. For `nonsense`, a short line like "Try a product or shop name."
+- **Fallback** (`fallback: true`): the AI was slow (5 s), unavailable or rate-limited. The response still carries usable filters built from her own words (`tags` = her words, `item_name` = her text), so just run the search and show "Showing simple matches."
+- **App-side timeout:** if the call itself hasn't answered after 6 s or errors (network), build the same fallback locally: `tags` = her words split on spaces, lowercased; `item_name` = her text.
+- Errors: HTTP 400 `{ ok: false, error: "bad_input" }` (missing `q`), 405 for non-POST. No sign-in needed; signed-in users are rate-limited per account, others per network.
+
+Limits: 30 AI parses per minute per user (or per network when signed out); over that she gets the fallback. Same query within 30 days comes from the cache. The OpenAI key has its own $30/month cap; when it's reached, every search uses the fallback until the next month.
+
+---
+
 ## Shop page (F5)
 
 No Google call: everything comes from our `shops` row (open data + official sites).
@@ -199,12 +244,13 @@ An event can be a **series**: one row with every session in `occurrences` (e.g. 
 ```ts
 const nowIso = new Date().toISOString();
 const { data } = await supabase.from("events")
-  .select("id, title, summary, why_go, starts_at, ends_at, last_ends_at, occurrences, schedule_text, venue_name, address, shop_id, lat, lng, icon, price, photo_url, source_url, source_level, checked_at, updated_at, is_sample")
+  .select("id, title, summary, why_go, event_type, starts_at, ends_at, last_ends_at, occurrences, schedule_text, venue_name, address, shop_id, lat, lng, price, photo_url, source_url, source_level, checked_at, updated_at, is_sample")
   .gte("last_ends_at", nowIso)
   .order("starts_at");
 ```
 
 - Show the **next** session: the first item in `occurrences` whose `ends_at ?? starts_at` is after now. Each item is `{ starts_at, ends_at | null, url }`; use its `url` for "Details" when present.
+- **Icon:** use `event_type` (not the old `icon` column, kept only for now). Keys = the 13 event keys of `docs/design/icon-taxonomy.md`: `tea_ceremony, workshop, class, exhibition, matsuri, market, performance, film, talk, food_tasting, seasonal, family, fireworks`, plus `other`. Map pin image: `pin-event-${event_type}` (`-selected` when active); list/card glyph: `eventIcons[event_type]`. `other` has no sprite: use the generic event glyph.
 - `schedule_text` (e.g. "Weekly on Sundays, 10:30 · Dec 13, Dec 20, Dec 27") goes under the title for series; null for one-off events.
 - `shop_id` is set once the venue's shop is approved; null for venues that aren't in our shop list.
 - Only approved events are returned (RLS). Past events never show because of the `last_ends_at` filter.
@@ -220,9 +266,7 @@ await supabase.from("saves").delete().match({ target_type: "shop", target_id: sh
 
 ---
 
-## Planned (need API keys)
-
-**search-parse** `{ q }` → `{ mode: "item" | "category", category?, item_name?, tags: string[] }`. Times out at 5 s → use the keyword fallback above. Empty or nonsense input is not sent to the AI.
+## Planned / dropped
 
 **place-details**: dropped for v1 (no Google). See `docs/DECISIONS.md` 2026-12-12.
 

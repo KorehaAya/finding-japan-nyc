@@ -2,7 +2,7 @@
 
 Update this file at the end of every work session, so the next session (Aya, Claude or Codex) can start without re-reading the chat.
 
-**Last updated:** 2026-12-12 (night) · by Claude (M1 session 2 + PM chat)
+**Last updated:** 2026-12-13 (afternoon) · by Claude (pending migrations applied)
 
 ### Icons (PR #8, merged 2026-12-12)
 
@@ -52,6 +52,13 @@ Done:
   - Dry run of `approve_shop_candidates()` (rolled back): 246 shops, 31 hours published, 7 events linked, 0 problems; anon search returns them.
   - Review guide: `docs/REVIEW.md`. PR #2 closed (already on main).
 
+- **2026-12-13 M1 session 3 (branch `claude/m1-event-types`):** migration `event_type`: `events.event_type` (13 icon keys + `other`, default `other`); the 10 live events classified (3 class, 3 workshop, 2 tea ceremony, 2 exhibition). `docs/API.md`, types, `docs/codex/enrich.md` and `scripts/build_events_sql.py` carry the new field. Gate status unchanged (see 5b). `OPENAI_API_KEY` still not set. Dropping `coords_fetched_at` timed out at the confirmation prompt.
+
+- **2026-12-13 M1 session 4 (branch `claude/m1-search-parse`, based on `claude/m1-event-types`):**
+  - `search-parse` edge function v2 deployed (OpenAI `gpt-4.1-mini`, structured outputs; empty/nonsense skipped; 4.5 s budget → keyword fallback; no retry on 429/spend limit; 30/min per user or hashed IP; 30-day cache). Tag test **9/10** (round 1: 6/10), 0.8–1.5 s per query: `docs/search-parse-test.md`. `docs/API.md` documents it for the search bar.
+  - Migrations `search_parse_support` (rate-limit table, parse cache) and `drop_coords_fetched_at` applied 2026-12-13 afternoon with Aya present. Checked: 30 calls allowed and the 31st blocked (database test, rolled back); live cache hit 0.28 s vs 3.4 s for a fresh AI parse; the new RPCs are service_role only. Types updated.
+  - Gate check below (5b). Signed-in stamp test not run: not signed in on the live app in Chrome.
+
 In progress: nothing.
 
 ## Next up
@@ -61,16 +68,24 @@ In progress: nothing.
 3. Done 2026-12-10: Auth URL configuration: Site URL `http://localhost:3000`, redirect `http://localhost:3000/**`. **Add the Vercel URL to both once the site is deployed.**
 4. **Aya: rest of the review** (`docs/REVIEW.md`): 246 pre-approved shops and all 10 events are live. Still open: Midoriya Park Slope location, coordinates for Kettl Matcha Sen Mon Ten and Fujisan, flagged rows (Ippodo closed, Foula moved), 190 "possible" rows, 56 hours without a decision. Check the KINKA Shimekazari link (URL slug says matcha-101).
 5. **Claude (next session), M1 gate:**
-   a. `search-parse` once `OPENAI_API_KEY` is in Edge Function secrets (not there on 2026-12-12); then the 10-query tag test (needs ≥ 8/10).
-   b. Gate check after Aya's review: known list 24/24 approved; chain branches checked against brand store pages (Codex task); 30+ approved.
-   c. Signed-in HTTP test of `collect-stamp` once the app has login (or with a test user Aya creates).
-   d. Cleanup migration: drop `shops.coords_fetched_at`.
-   e. **Event types (do first):** add `events.event_type` (text, check against the 13 event keys in `docs/design/icon-taxonomy.md`, default `other`), classify the 10 live events, expose it in `docs/API.md` and regenerate types, so the app picks the right icon/sprite. Keep `events.icon` for now.
-6. **Aya:** PRs #3, #4, #5 merged. Add `https://finding-japan-nyc.vercel.app/**` and `https://*-ayaluo0626-9512s-projects.vercel.app/**` to Supabase Auth redirect URLs (Site URL → the vercel.app URL). OpenAI project + hard limit $50 / alert $30, key into Edge Function secrets.
+   a. Done 2026-12-13: `search-parse` live, tag test 9/10, rate limit + cache live (migration `search_parse_support`).
+   b. **Gate check 2026-12-13:**
+      - Approved shops: **246** (floor 30: met).
+      - Known list (`data/discovery/known_places.csv`): **21 / 24 approved**. Missing: Midoriya Park Slope (open data put it at 60 5th Ave in Manhattan; needs Brooklyn coordinates), Kettl Matcha Sen Mon Ten and Fujisan Japanese Market (not in open data; added by hand, need coordinates). All three are waiting in `ingest_queue` for Aya (`docs/REVIEW.md`).
+      - Tag test: **9 / 10** (target 8: met).
+      - Chain branches vs. official store locators: not checked yet (Codex task, item 8).
+      - Gate passes once the 3 known places are fixed and approved and the chain check finds no missing branch.
+   c. Signed-in `collect-stamp` test. The app has no stamp screen yet, so it runs in Aya's Chrome with her own session (token never printed): Aya opens https://finding-japan-nyc.vercel.app in Chrome, taps the account button, enters her email, and opens the sign-in link from the email **in the same Chrome**. Then Claude calls `collect-stamp` from that page for an approved shop, checks the stamp row, and deletes the test stamp. Never share a login token or session in chat.
+   d. Done 2026-12-13: `shops.coords_fetched_at` dropped.
+   e. Done 2026-12-13: `events.event_type`.
+   f. **Decide (PM chat):** item searches find 0 shops until item leads exist (`sightings` is empty). Option: let `search_shops` item mode also match shop names, why-go text and the parsed category, ranked below real leads.
+6. **Aya:** Done: PRs #3–#8 merged, Vercel redirect URLs added to Supabase Auth, OpenAI key in Edge Function secrets (expires 2027-03-12). Open: the review items in 4; sign in on the live app in Chrome for test 5c; sign-in for 5c is still open.
 7. **Aya:** deadline.
 8. **Codex:** check chain branches against official store locators (MUJI, Daiso, Uniqlo, Kinokuniya, Sunrise Mart, BOOKOFF, Beard Papa's, Shiseido) and list missing branches. PRs #6, #7 and #8 merged 2026-12-12. S2, S3 and the adaptive event window are on `codex/app-s2-s3`.
 
 ## Blockers / open questions
+
+- **OpenAI key** (`OPENAI_API_KEY` in Edge Function secrets, dedicated key with a $30/month cap) **expires 2027-03-12: rotate before then**, or search falls back to simple matches.
 
 - Deadline (needed to date the milestones)
 - Anonymous sign-in or email only (currently email only)
@@ -80,9 +95,9 @@ In progress: nothing.
 
 ## Session notes
 
-- Supabase's MCP `apply_migration` asks Aya to confirm destructive SQL (drop column, drop policy). If she isn't watching, it times out and can't be retried in the same turn: prefer non-destructive migrations, or warn her first.
+- Supabase's MCP `apply_migration` asks Aya to confirm destructive SQL (drop column, drop policy) and sometimes other DDL (it asked for `search_parse_support`, which only creates tables and functions). If she isn't watching, it times out and can't be retried in the same turn: prefer non-destructive migrations, or warn her first.
 - Imports: `supabase/imports/*.sql` run with `execute_sql` (data, not schema). They download pinned files from GitHub and check SHA-256.
-- Edge functions import `npm:@supabase/supabase-js@2` (jsr.io unreachable from the sandbox). Type-check with `deno check supabase/functions/<name>/index.ts`. The sandbox can't reach supabase.co; HTTP tests run from Aya's Chrome.
+- Edge functions import `npm:@supabase/supabase-js@2` (jsr.io unreachable from the sandbox). Type-check with `deno check --node-modules-dir=none supabase/functions/<name>/index.ts` (the repo now has a Next.js `node_modules`). The sandbox can't reach supabase.co; HTTP tests run from Aya's Chrome.
 
 ## How to start a session
 
