@@ -1,50 +1,66 @@
-import { useEffect, useState } from "react";
-import { expiry, fetchPlaces, type Category, type Place } from "../lib/discovery";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { fetchEvents, fetchShop, fetchShops, type Category } from "../lib/discovery";
+import { sessionEnd, upcoming } from "../lib/events";
 
-export function usePlaces() {
-  const [category, setCategory] = useState<Category | "">("");
-  const [places, setPlaces] = useState<Place[] | "error" | null>(null);
+// Key the result by the request, so a late response can't replace another sheet.
+function useQuery<T>(load: (signal: AbortSignal) => Promise<T>) {
+  const [result, setResult] = useState<{ load: typeof load; value: T | "error" }>();
   const [attempt, setAttempt] = useState(0);
-
   useEffect(() => {
-    const controller = new AbortController();
-    const { signal } = controller;
-    async function load() {
+    let controller: AbortController;
+    async function run() {
+      controller?.abort();
+      controller = new AbortController();
+      const { signal } = controller;
       try {
-        const rows = await fetchPlaces(category, signal);
-        if (!signal.aborted) setPlaces(rows);
+        const value = await load(signal);
+        if (!signal.aborted) setResult({ load, value });
       } catch {
-        if (!signal.aborted) setPlaces("error");
+        if (!signal.aborted) setResult({ load, value: "error" });
       }
     }
     function resume() {
-      if (document.visibilityState === "visible") {
-        setPlaces(previous => Array.isArray(previous) ? previous.filter(p => expiry(p) > Date.now()) : previous);
-        void load();
-      }
+      if (document.visibilityState === "visible") void run();
     }
-    void load();
+    void run();
     document.addEventListener("visibilitychange", resume);
     return () => {
       controller.abort();
       document.removeEventListener("visibilitychange", resume);
     };
-  }, [category, attempt]);
+  }, [load, attempt]);
+  return {
+    value: result?.load === load ? result.value : undefined,
+    retry: () => { setResult(undefined); setAttempt(n => n + 1); },
+  };
+}
+
+export function usePlaces(category: Category | "", shopId: string | null, nearbyId: string | null) {
+  const [now, setNow] = useState(Date.now);
+  const { value: series, retry: retryEvents } = useQuery(fetchEvents);
+  const events = useMemo(() => Array.isArray(series) ? upcoming(series, now) : series, [series, now]);
 
   useEffect(() => {
-    if (!Array.isArray(places) || category || !places.length) return;
-    const next = Math.min(...places.map(expiry));
-    // Remove a pin when its event ends, even if the map stays open overnight.
-    const timer = window.setTimeout(() => {
-      setPlaces(places.filter(p => expiry(p) > Date.now()));
-    }, Math.min(next - Date.now(), 2_147_483_647));
-    return () => window.clearTimeout(timer);
-  }, [places, category]);
+    const tick = () => setNow(Date.now());
+    const ends = Array.isArray(events) ? events.map(e => sessionEnd(e.next)) : [];
+    // Advance a series as soon as a session ends. Also update opening hours and dates.
+    const delay = Math.min(60_000 - now % 60_000, Math.min(...ends) - now);
+    const timer = window.setTimeout(tick, Math.max(0, now + delay - Date.now()));
+    document.addEventListener("visibilitychange", tick);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", tick);
+    };
+  }, [events, now]);
 
-  function select(value: Category | "") {
-    setPlaces(null);
-    setCategory(value);
-    if (value === category) setAttempt(n => n + 1);
-  }
-  return { category, places, select };
+  const venue = Array.isArray(events) ? events.find(e => e.id === nearbyId) : undefined;
+  const lat = venue?.lat, lng = venue?.lng;
+  const shops = useQuery(useCallback((signal: AbortSignal) => {
+    const point = lat != null && lng != null ? { lat, lng } : null;
+    return fetchShops(nearbyId ? "" : category, point, signal);
+  }, [lat, lng, nearbyId, category]));
+  const shop = useQuery(useCallback((signal: AbortSignal) =>
+    shopId ? fetchShop(shopId, signal) : Promise.resolve(null), [shopId]));
+
+  return { now, events, retryEvents, shop, shops, venue };
 }

@@ -8,15 +8,21 @@ export type Camera =
   | { bounds: [Point, Point] }
   | { center: Point; zoom: number; pitch: number; bearing?: number };
 export type MapMarker = Point & { id: string; content: ReactNode };
+export type Viewport = {
+  width: number;
+  height: number;
+  visible: Map<string, { x: number; y: number }>;
+};
 export type MapLayers = { buildings: boolean };
 
 export type MapViewProps = {
   initialCamera: Camera;
   // A new camera requests a move. Gestures stay in control between requests.
   camera: Camera | null;
+  candidates: (Point & { id: string })[];
   markers: MapMarker[];
   layers: MapLayers;
-  onVisibleChange: (ids: string[]) => void;
+  onVisibleChange: (view: Viewport) => void;
   onUserMove: () => void;
   onStatus: (status: "ready" | "error") => void;
 };

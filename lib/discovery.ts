@@ -1,4 +1,7 @@
+import { eventIcons } from "../components/icons";
 import type { Enums, Tables } from "./database.types";
+import { sessionsFor, type EventRow, type EventSeries, type EventType, type MapEvent } from "./events";
+import type { Point } from "./map";
 import { getSupabase } from "./supabase";
 
 const categories = {
@@ -13,40 +16,60 @@ const categories = {
 } satisfies Record<string, Enums<"shop_category">[]>;
 
 export type Category = keyof typeof categories;
-export type MapEvent = Pick<Tables<"events">,
-  "id" | "lat" | "lng" | "title" | "summary" | "why_go" | "starts_at" | "ends_at" |
-  "venue_name" | "icon" | "source_url" | "source_level" | "updated_at" | "is_sample" | "status"
+export type Shop = Pick<Tables<"shops">,
+  "id" | "name" | "lat" | "lng" | "category" | "address" | "borough" | "website" | "instagram" |
+  "hours_text" | "hours_weekly" | "hours_checked_at" | "hours_source_url" | "why_go" |
+  "popularity_30d" | "verified" | "tradition" | "tradition_admin" | "tradition_votes" |
+  "flag_count" | "flag_reason"
 >;
-export type Place = MapEvent | {
-  id: string; lat: number; lng: number; title: string; reasons: string[];
-};
+export type ShopPin = Pick<Shop, "id" | "lat" | "lng" | "name" | "category">;
+export type Place = ShopPin | MapEvent;
 
-export function expiry(place: Place) {
-  return "starts_at" in place ? Date.parse(place.ends_at ?? place.starts_at) : Infinity;
-}
-
-export async function fetchPlaces(category: Category | "", signal: AbortSignal): Promise<Place[]> {
+function database() {
   const db = getSupabase();
   if (!db) throw new Error("Missing public Supabase settings");
+  return db;
+}
 
-  if (!category) {
-    const now = new Date().toISOString();
-    const { data, error } = await db.from("events")
-      .select("id,lat,lng,title,summary,why_go,starts_at,ends_at,venue_name,icon,source_url,source_level,updated_at,is_sample,status")
-      .eq("status", "approved")
-      .or(`ends_at.gte.${now},and(ends_at.is.null,starts_at.gte.${now})`)
-      .order("starts_at")
-      .abortSignal(signal);
-    if (error) throw error;
-    // Also check at receipt, including for readers with admin privileges.
-    return data.filter(event => event.status === "approved" && expiry(event) > Date.now());
-  }
+export async function fetchEvents(signal: AbortSignal): Promise<EventSeries[]> {
+  const { data, error } = await database().from("events")
+    .select("id,lat,lng,title,summary,why_go,starts_at,ends_at,last_ends_at,occurrences,schedule_text,venue_name,address,shop_id,event_type,price,photo_url,source_url,source_level,updated_at,is_sample,status")
+    .eq("status", "approved")
+    .gte("last_ends_at", new Date().toISOString())
+    .order("starts_at")
+    .abortSignal(signal)
+    // event_type is live ahead of the generated types on main.
+    .overrideTypes<EventRow[], { merge: false }>();
+  if (error) throw error;
+  return data.map(row => ({
+    ...row,
+    sessions: sessionsFor(row),
+    event_type: row.event_type && Object.hasOwn(eventIcons, row.event_type)
+      ? row.event_type as EventType : "other",
+  }));
+}
 
-  const groups = await Promise.all(categories[category].map(async p_category => {
-    const { data, error } = await db.rpc("search_shops", { p_category, p_limit: 200 }).abortSignal(signal);
+export async function fetchShop(id: string, signal: AbortSignal): Promise<Shop | null> {
+  const { data, error } = await database().from("shops")
+    .select("id,name,lat,lng,category,address,borough,website,instagram,hours_text,hours_weekly,hours_checked_at,hours_source_url,why_go,popularity_30d,verified,tradition,tradition_admin,tradition_votes,flag_count,flag_reason")
+    .eq("status", "approved")
+    .eq("id", id)
+    .abortSignal(signal)
+    .maybeSingle();
+  if (error?.code === "22P02") return null;
+  if (error) throw error;
+  return data;
+}
+
+export async function fetchShops(category: Category | "", venue: Point | null, signal: AbortSignal) {
+  const queries = venue
+    ? [{ p_lat: venue.lat, p_lng: venue.lng, p_radius_m: 1000 }]
+    : category ? categories[category].map(p_category => ({ p_category })) : [];
+  const groups = await Promise.all(queries.map(async params => {
+    const { data, error } = await database().rpc("search_shops", { ...params, p_limit: 200 }).abortSignal(signal);
     if (error) throw error;
-    return data.map(({ shop_id, lat, lng, name, why_go }) => ({
-      id: shop_id, lat, lng, title: name, reasons: why_go ?? [],
+    return data.map(({ shop_id, lat, lng, name, category }) => ({
+      id: shop_id, lat, lng, name, category,
     }));
   }));
   return groups.flat();
