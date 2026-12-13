@@ -1,0 +1,125 @@
+@import "tailwindcss" source("./");
+
+/* The same semantic names drive CSS and Tailwind utilities. */
+@theme static {
+  --spacing: 4px;
+  --font-sans: "Inter", "Noto Sans JP", sans-serif;
+  --font-serif: "Noto Serif JP", Georgia, serif;
+  --color-seal: #c53720;
+  --color-indigo: #233f61;
+  --color-board: #eeefef;
+  --color-caption: #55606d;
+  --color-board-ink: #1b2533;
+  --text-micro: 10px;
+  --text-small: 10.5px;
+  --text-note: 11px;
+  --text-tag: 12px;
+  --text-chip: 13px;
+  --text-control: 14px;
+  --text-date: 15px;
+  --text-body: 17px;
+  --text-subhead: 18px;
+  --text-book: 22px;
+  --text-stamp: 30px;
+  --radius-small: 8px;
+  --radius-card: 16px;
+  --text-entry: 16px;
+  --text-panel: 20px;
+  --text-feature: 24px;
+  --text-place: 28px;
+  --radius-action: 14px;
+  --radius-credit: 7px;
+  --radius-caption: 9px;
+  --radius-detail: 2px;
+  --radius-tile: 12px;
+  --radius-sheet: 24px;
+  --radius-pill: 999px;
+  --shadow-board: 0 12px 36px #15213612;
+}
+
+@theme inline {
+  --color-surface: var(--paper);
+  --color-action: var(--accent);
+  --color-copy: var(--ink);
+  --color-secondary: var(--secondary);
+  --font-display: var(--title-face);
+  --radius-control: var(--curve);
+  --shadow-floating: var(--floating);
+}
+
+:root {
+  --screen: 402px;
+  --height: 874px;
+  --safe: 44px;
+  --gutter: 20px;
+  --compact: 8px;
+  --gap: 12px;
+  --line: 1px;
+  --grid: 16px;
+  --sheet-overlap: 32px;
+  --on-accent: #fff;
+  --attribution: #354352;
+  --halo: #fff;
+  --hairline: 2px;
+  --xs: 6px;
+  --inset: 10px;
+  --section: 24px;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+}
+
+[data-direction="A"] {
+  --paper: #fcf8ee;
+  --card: #fffdf7;
+  --accent: var(--color-seal);
+  --ink: #202220;
+  --muted: #565952;
+  --secondary: var(--color-indigo);
+  --stroke: #c8bfae;
+  --soft: #eee8da;
+  --title-face: var(--font-serif);
+  --heading: var(--text-feature);
+  --curve: var(--radius-tile);
+  --top: var(--radius-sheet);
+  --marker: var(--radius-pill);
+  --floating: 0 3px 10px #362e2126, 0 1px 2px #362e211a;
+  --raised: 0 -4px 24px #4a422722;
+  --pin: 0 4px 8px #48231345;
+  --ring: #233f6133;
+  --spring: #81374c;
+  --pink: #f8dedb;
+  --sage: #e0eee4;
+  --pine: #235541;
+  --faint: #f5e9ce;
+  --aged: #725012;
+  --sepia: #e6ddcc;
+  --stone: #eaeae6;
+  --wash: #e8edf3;
+  --scrim: #24202130;
+  --fold: linear-gradient(90deg, #cfbe9e40, #fffdf700 5%, #fffdf700 94%, #cfbe9e50);
+  --leaf: 0 8px 24px #5635131c;
+  --fiber: url("./grain.png");
+}
+
+[data-direction="B"] {
+  --paper: #fff;
+  --card: #fff;
+  --accent: #154bea;
+  --ink: #101827;
+  --muted: #536075;
+  --secondary: var(--accent);
+  --stroke: #dce1ea;
+  --soft: #f0f3f8;
+  --title-face: var(--font-sans);
+  --heading: var(--text-panel);
+  --curve: 18px;
+  --top: 32px;
+  --marker: 17px;
+  --floating: 0 3px 14px #293b6121, 0 1px 3px #192c4d17;
+  --raised: 0 -6px 30px #162a501c;
+  --pin: 0 4px 11px #133e984f;
+  --ring: #154bea2b;
+  --fiber: none;
+}

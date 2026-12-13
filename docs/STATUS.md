@@ -2,7 +2,12 @@
 
 Update this file at the end of every work session, so the next session (Aya, Claude or Codex) can start without re-reading the chat.
 
-**Last updated:** 2026-12-12 (evening) · by Claude (M1 session 2: open-map backend, imports)
+**Last updated:** 2026-12-12 (night) · by Claude (M1 session 2 + PM chat)
+
+### Live now
+- App (PR #7 branch, Vercel): https://finding-japan-nyc.vercel.app — Vercel ↔ GitHub linked; every PR gets a preview URL.
+- Data: **246 shops approved** (`approve_shop_candidates()` run 2026-12-12 with Aya's OK), 31 hours published, **10 events approved** (Aya: "all").
+- Hi-fi: Figma file (direction **A · Washi & Sumi**), code preview at `/design-preview` (PR #4 merged).
 
 ## Where things stand
 
@@ -33,15 +38,15 @@ In progress: nothing.
 1. Done 2026-12-10: Aya confirmed own `shops.name` and the 500 m accuracy cap; PR #1 merged.
 2. Done 2026-12-10: admin account `ayaluo0626@gmail.com` invited from the dashboard and set to `role = admin` (accept the invite email to sign in).
 3. Done 2026-12-10: Auth URL configuration: Site URL `http://localhost:3000`, redirect `http://localhost:3000/**`. **Add the Vercel URL to both once the site is deployed.**
-4. **Aya: review** (`docs/REVIEW.md`, 30–60 min): fix Midoriya Park Slope, add coordinates for Kettl Matcha Sen Mon Ten and Fujisan, go through flagged and "possible" rows, then `select approve_shop_candidates();`. Approve or reject the 10 events and the 56 hours without a decision.
+4. **Aya: rest of the review** (`docs/REVIEW.md`): 246 pre-approved shops and all 10 events are live. Still open: Midoriya Park Slope location, coordinates for Kettl Matcha Sen Mon Ten and Fujisan, flagged rows (Ippodo closed, Foula moved), 190 "possible" rows, 56 hours without a decision. Check the KINKA Shimekazari link (URL slug says matcha-101).
 5. **Claude (next session), M1 gate:**
    a. `search-parse` once `OPENAI_API_KEY` is in Edge Function secrets (not there on 2026-12-12); then the 10-query tag test (needs ≥ 8/10).
    b. Gate check after Aya's review: known list 24/24 approved; chain branches checked against brand store pages (Codex task); 30+ approved.
    c. Signed-in HTTP test of `collect-stamp` once the app has login (or with a test user Aya creates).
    d. Cleanup migration: drop `shops.coords_fetched_at`.
-6. **Aya:** merge PR #3 (discovery) and the enrich PR; OpenAI project + hard limit $50 / alert $30, key into Supabase Edge Function secrets; Vercel ↔ GitHub link. **No Google Cloud setup needed.**
-7. **Aya:** deadline; finish Figma hi-fi (Codex task `docs/codex/hifi.md`).
-8. **Codex:** check chain branches against official store locators (MUJI, Daiso, Uniqlo, Kinokuniya, Sunrise Mart, BOOKOFF, Beard Papa's, Shiseido) and list missing branches; hours + events run `docs/codex/enrich.md` (can start now on the candidates file). After the hi-fi PR merges: app scaffold + S1 map with MapLibre behind `lib/map/`, auth (prompt from the PM chat).
+6. **Aya:** PRs #3, #4, #5 merged. Add `https://finding-japan-nyc.vercel.app/**` and `https://*-ayaluo0626-9512s-projects.vercel.app/**` to Supabase Auth redirect URLs (Site URL → the vercel.app URL). OpenAI project + hard limit $50 / alert $30, key into Edge Function secrets.
+7. **Aya:** deadline.
+8. **Codex:** check chain branches against official store locators (MUJI, Daiso, Uniqlo, Kinokuniya, Sunrise Mart, BOOKOFF, Beard Papa's, Shiseido) and list missing branches; icon set running (`codex/icon-set`; Claude then maps new event types in the DB). Next: S2 event card + S3 shop page + adaptive event window (PRD F1).
 
 ## Blockers / open questions
 

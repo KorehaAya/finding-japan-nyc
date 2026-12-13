@@ -4,6 +4,7 @@ Newest first. One line for what, one for why. Change a decision by adding a new 
 
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-12 | Event pins use an adaptive window per type: 7 → 30 → 90 days until the type has an event in view; widened pins show a date chip | Aya's idea: rare events (festivals, New Year) shouldn't vanish just because they're weeks away, while busy types don't flood the map |
 | 2026-12-12 | Review before `/admin`: Supabase Table Editor on `ingest_queue` (flat review columns + `decision`), then `select approve_shop_candidates();`. Pre-approve rule: AI yes, confidence ≥ 0.8, no warning flag (246 of 451) | No UI to build first; Aya bulk-approves and only looks at flagged or uncertain rows; the same function backs the future /admin page |
 | 2026-12-12 | Hours: `ingest_queue` rows of kind `hours`; ≥ 0.8 pre-approved and published when their shop is approved, the rest reviewed; never overwrite a claimed shop's hours. Structured `hours_weekly` stored next to `hours_text` for "open now" | Implements the hours auto-publish rule without publishing hours for shops that aren't approved |
 | 2026-12-12 | Events: a series is one `events` row with every session in `occurrences` (weekly repeats, other repeats of the same title at the same venue, and several sessions on one day); exact duplicates dropped. Reviewed directly in `events.status` | One pin per event on the map, next session shown; no duplicate pins |
