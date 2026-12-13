@@ -18,15 +18,23 @@ export type Database = {
     Tables: {
       events: {
         Row: {
+          address: string | null
+          checked_at: string | null
+          confidence: number | null
           created_at: string
           ends_at: string | null
           icon: Database["public"]["Enums"]["event_icon"]
           id: string
           is_sample: boolean
+          last_ends_at: string | null
           lat: number
           lng: number
+          occurrences: NonNullable<Json>
           photo_url: string | null
           place_id: string | null
+          price: string | null
+          review_note: string | null
+          schedule_text: string | null
           shop_id: string | null
           source_level: Database["public"]["Enums"]["source_level"]
           source_url: string
@@ -36,19 +44,29 @@ export type Database = {
           title: string
           updated_at: string
           venue_name: string | null
+          venue_source: string | null
+          venue_source_id: string | null
           why_go: string | null
         }
         ComputedFields: never
         Insert: {
+          address?: string | null
+          checked_at?: string | null
+          confidence?: number | null
           created_at?: string
           ends_at?: string | null
           icon?: Database["public"]["Enums"]["event_icon"]
           id?: string
           is_sample?: boolean
+          last_ends_at?: string | null
           lat: number
           lng: number
+          occurrences?: NonNullable<Json>
           photo_url?: string | null
           place_id?: string | null
+          price?: string | null
+          review_note?: string | null
+          schedule_text?: string | null
           shop_id?: string | null
           source_level?: Database["public"]["Enums"]["source_level"]
           source_url: string
@@ -58,18 +76,28 @@ export type Database = {
           title: string
           updated_at?: string
           venue_name?: string | null
+          venue_source?: string | null
+          venue_source_id?: string | null
           why_go?: string | null
         }
         Update: {
+          address?: string | null
+          checked_at?: string | null
+          confidence?: number | null
           created_at?: string
           ends_at?: string | null
           icon?: Database["public"]["Enums"]["event_icon"]
           id?: string
           is_sample?: boolean
+          last_ends_at?: string | null
           lat?: number
           lng?: number
+          occurrences?: NonNullable<Json>
           photo_url?: string | null
           place_id?: string | null
+          price?: string | null
+          review_note?: string | null
+          schedule_text?: string | null
           shop_id?: string | null
           source_level?: Database["public"]["Enums"]["source_level"]
           source_url?: string
@@ -79,6 +107,8 @@ export type Database = {
           title?: string
           updated_at?: string
           venue_name?: string | null
+          venue_source?: string | null
+          venue_source_id?: string | null
           why_go?: string | null
         }
         Relationships: [
@@ -178,44 +208,104 @@ export type Database = {
       }
       ingest_queue: {
         Row: {
+          address: string | null
           ai: Json | null
+          ai_verdict: string | null
+          borough: string | null
+          category: Database["public"]["Enums"]["shop_category"] | null
+          checked_at: string | null
           confidence: number | null
           created_at: string
+          decision: Database["public"]["Enums"]["review_decision"] | null
+          flags: string[]
+          hours_text: string | null
+          hours_weekly: Json | null
           id: string
+          instagram: string | null
           kind: Database["public"]["Enums"]["ingest_kind"]
+          lat: number | null
+          lng: number | null
+          name: string | null
           place_id: string | null
           raw: NonNullable<Json>
+          reason: string | null
           result_id: string | null
+          review_note: string | null
           reviewed_at: string | null
           reviewed_by: string | null
+          source: string | null
+          source_id: string | null
+          source_url: string | null
           status: Database["public"]["Enums"]["review_status"]
+          website: string | null
+          why_go_draft: string | null
         }
         ComputedFields: never
         Insert: {
+          address?: string | null
           ai?: Json | null
+          ai_verdict?: string | null
+          borough?: string | null
+          category?: Database["public"]["Enums"]["shop_category"] | null
+          checked_at?: string | null
           confidence?: number | null
           created_at?: string
+          decision?: Database["public"]["Enums"]["review_decision"] | null
+          flags?: string[]
+          hours_text?: string | null
+          hours_weekly?: Json | null
           id?: string
+          instagram?: string | null
           kind: Database["public"]["Enums"]["ingest_kind"]
+          lat?: number | null
+          lng?: number | null
+          name?: string | null
           place_id?: string | null
           raw: NonNullable<Json>
+          reason?: string | null
           result_id?: string | null
+          review_note?: string | null
           reviewed_at?: string | null
           reviewed_by?: string | null
+          source?: string | null
+          source_id?: string | null
+          source_url?: string | null
           status?: Database["public"]["Enums"]["review_status"]
+          website?: string | null
+          why_go_draft?: string | null
         }
         Update: {
+          address?: string | null
           ai?: Json | null
+          ai_verdict?: string | null
+          borough?: string | null
+          category?: Database["public"]["Enums"]["shop_category"] | null
+          checked_at?: string | null
           confidence?: number | null
           created_at?: string
+          decision?: Database["public"]["Enums"]["review_decision"] | null
+          flags?: string[]
+          hours_text?: string | null
+          hours_weekly?: Json | null
           id?: string
+          instagram?: string | null
           kind?: Database["public"]["Enums"]["ingest_kind"]
+          lat?: number | null
+          lng?: number | null
+          name?: string | null
           place_id?: string | null
           raw?: NonNullable<Json>
+          reason?: string | null
           result_id?: string | null
+          review_note?: string | null
           reviewed_at?: string | null
           reviewed_by?: string | null
+          source?: string | null
+          source_id?: string | null
+          source_url?: string | null
           status?: Database["public"]["Enums"]["review_status"]
+          website?: string | null
+          why_go_draft?: string | null
         }
         Relationships: [
           {
@@ -337,20 +427,28 @@ export type Database = {
       }
       shops: {
         Row: {
+          address: string | null
           borough: string | null
           category: Database["public"]["Enums"]["shop_category"]
           claimed_by: string | null
-          coords_fetched_at: string
+          coords_fetched_at: string | null
           created_at: string
           flag_count: number
           flag_reason: string | null
           flagged_at: string | null
+          hours_checked_at: string | null
+          hours_source_url: string | null
+          hours_text: string | null
+          hours_weekly: Json | null
           id: string
+          instagram: string | null
           lat: number
           lng: number
           name: string
-          place_id: string
+          place_id: string | null
           popularity_30d: number
+          source: string
+          source_id: string | null
           stamp_design_path: string | null
           stamp_motif_path: string | null
           status: Database["public"]["Enums"]["review_status"]
@@ -360,24 +458,33 @@ export type Database = {
           tradition_votes: number
           updated_at: string
           verified: boolean
+          website: string | null
           why_go: string[]
         }
         ComputedFields: never
         Insert: {
+          address?: string | null
           borough?: string | null
           category: Database["public"]["Enums"]["shop_category"]
           claimed_by?: string | null
-          coords_fetched_at?: string
+          coords_fetched_at?: string | null
           created_at?: string
           flag_count?: number
           flag_reason?: string | null
           flagged_at?: string | null
+          hours_checked_at?: string | null
+          hours_source_url?: string | null
+          hours_text?: string | null
+          hours_weekly?: Json | null
           id?: string
+          instagram?: string | null
           lat: number
           lng: number
           name: string
-          place_id: string
+          place_id?: string | null
           popularity_30d?: number
+          source?: string
+          source_id?: string | null
           stamp_design_path?: string | null
           stamp_motif_path?: string | null
           status?: Database["public"]["Enums"]["review_status"]
@@ -387,23 +494,32 @@ export type Database = {
           tradition_votes?: number
           updated_at?: string
           verified?: boolean
+          website?: string | null
           why_go?: string[]
         }
         Update: {
+          address?: string | null
           borough?: string | null
           category?: Database["public"]["Enums"]["shop_category"]
           claimed_by?: string | null
-          coords_fetched_at?: string
+          coords_fetched_at?: string | null
           created_at?: string
           flag_count?: number
           flag_reason?: string | null
           flagged_at?: string | null
+          hours_checked_at?: string | null
+          hours_source_url?: string | null
+          hours_text?: string | null
+          hours_weekly?: Json | null
           id?: string
+          instagram?: string | null
           lat?: number
           lng?: number
           name?: string
-          place_id?: string
+          place_id?: string | null
           popularity_30d?: number
+          source?: string
+          source_id?: string | null
           stamp_design_path?: string | null
           stamp_motif_path?: string | null
           status?: Database["public"]["Enums"]["review_status"]
@@ -413,6 +529,7 @@ export type Database = {
           tradition_votes?: number
           updated_at?: string
           verified?: boolean
+          website?: string | null
           why_go?: string[]
         }
         Relationships: [
@@ -606,6 +723,10 @@ export type Database = {
         }
         Returns: Json
       }
+      approve_shop_candidates: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       collect_stamp: {
         Args: {
           p_accuracy_m: number
@@ -649,8 +770,9 @@ export type Database = {
     Enums: {
       event_icon: "fireworks" | "torii" | "market" | "other"
       found_answer: "yes" | "no" | "browsing"
-      ingest_kind: "shop" | "sighting" | "event"
+      ingest_kind: "shop" | "sighting" | "event" | "hours"
       open_status: "open" | "closed" | "moved"
+      review_decision: "approve" | "reject"
       review_status: "pending" | "approved" | "rejected"
       save_target: "shop" | "event"
       send_status: "sent" | "read" | "replied"
@@ -796,8 +918,9 @@ export const Constants = {
     Enums: {
       event_icon: ["fireworks", "torii", "market", "other"],
       found_answer: ["yes", "no", "browsing"],
-      ingest_kind: ["shop", "sighting", "event"],
+      ingest_kind: ["shop", "sighting", "event", "hours"],
       open_status: ["open", "closed", "moved"],
+      review_decision: ["approve", "reject"],
       review_status: ["pending", "approved", "rejected"],
       save_target: ["shop", "event"],
       send_status: ["sent", "read", "replied"],
