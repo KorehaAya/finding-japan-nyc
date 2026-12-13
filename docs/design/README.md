@@ -18,6 +18,7 @@ Run `npm ci` and `npm run dev` from the repository root, then open the [preview 
 
 ## Design files
 
+- [Icon library](http://localhost:3000/design-preview/icons) shows the 38 original Washi & Sumi icons on paper and ink, with default and selected pins. The [bilingual taxonomy](icon-taxonomy.md) covers usage, sprite IDs and contrast checks.
 - [Tokens](../../app/design-preview/tokens.css) define the CSS variables and Tailwind theme. The Figma collections are `Washi / Values` and `Washi / UI`.
 - [Assets](assets/) contains 10 transparent vermilion stamp motifs, 3 event symbols and a garden illustration, each in PNG and SVG. The icon artwork adapts [Tabler Icons](assets/TABLER-LICENSE.txt). The map illustrations and paper grain live beside the preview code.
 - [Screenshots](screenshots/) contains the 12 phone states shown in Figma. The original low-fidelity reference remains on [Page 1](https://www.figma.com/design/8a2aWrNpgXrmc2RlBwUNf1/UX---FinalProject-WireFrame?node-id=0-1).

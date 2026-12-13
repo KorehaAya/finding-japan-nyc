@@ -2,7 +2,13 @@
 
 Update this file at the end of every work session, so the next session (Aya, Claude or Codex) can start without re-reading the chat.
 
-**Last updated:** 2026-12-12 · by Claude (open-map stack and discovery) and Codex (hi-fi design handoff)
+**Last updated:** 2026-12-12 · by Claude (open-map stack and discovery) and Codex (Washi & Sumi icons)
+
+### Icon library ready for review
+
+`codex/icon-set` adds the [icon library](http://localhost:3000/design-preview/icons), [bilingual taxonomy](design/icon-taxonomy.md), typed React icons and 1×/2× MapLibre sprites. The ten shop keys are checked against `shop_category`. Claude will map the 13 event keys separately. The existing `events.icon` enum, Supabase files and application map are unchanged.
+
+Run `npm run icons` after editing SVGs or taxonomy rows. Build, lint, typecheck and `npm run icons:check` passed. Chrome checks covered 320–1280 px, search, filtering, marker selection, 44 px targets and both sprite densities. See the [phone](design/screenshots/icons-mobile.png) and [desktop](design/screenshots/icons-desktop.png) previews. Contrast checks cover the illustrated map and seven Liberty fills. Recheck live map overlays at integration.
 
 ### Hi-fi preview ready for review
 
