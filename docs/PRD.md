@@ -70,6 +70,7 @@ In-app shopping · live stock from store systems · restock alerts · neighborho
 - Opens on all of NYC, then zooms to her location if allowed.
 - Shows event icons only at first. Shop pins appear after a category tap or a search.
 - **Adaptive time window per event type:** each type starts with the next 7 days; if a type has no event in view within 7 days, widen that type to 30 days, then 90 days. Common types (e.g. tea classes) stay at 7 days; rare ones (e.g. a New Year mochitsuki or a matsuri) still appear weeks ahead. Pins beyond 7 days carry a small date chip ("Dec 31") and a lighter style; at most 3 widened pins per type and about 20 event pins in view.
+- **Grouped pins instead of offset pins:** pins whose icons would overlap at the current zoom (or that share a venue) merge into one group marker anchored at their centre: up to 3 icons side by side in a single pill (⚪⚪⚪); with 4 or more, the first 2 icons + a "+N" circle. Earliest date chip under the group. Tap a group → zoom in if that separates them, otherwise (same venue or max zoom) a small list sheet of those events. No leader lines.
 - Bottom sheet: category chips + search bar, in thumb reach.
 
 Acceptance:

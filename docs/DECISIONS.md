@@ -4,6 +4,7 @@ Newest first. One line for what, one for why. Change a decision by adding a new 
 
 | Date | Decision | Why |
 |---|---|---|
+| 2026-12-13 | Overlapping event pins merge into a group pill (up to 3 icons, else 2 + "+N"); tap zooms in or lists same-venue events; no offset leader lines | Aya's phone test: offset pins with lines looked messy in dense East Village; one anchor per group reads cleanly |
 | 2026-12-13 | `shops.coords_fetched_at` dropped (migration `drop_coords_fetched_at`, Aya confirmed in Supabase's prompt); `search-parse` rate limit and cache tables live in `private` | Nothing referenced the column; replaces the 2026-12-12 "kept but unused" row |
 | 2026-12-13 | `search-parse`: OpenAI `gpt-4.1-mini` (env `SEARCH_PARSE_MODEL`) with strict JSON-schema output; English lowercase tags (romanized names) so they match English item leads; category mode returns no tags; broad tags (anime, snack, sauce…) dropped unless typed. Empty/nonsense input, 4.5 s timeout, 429/spend limit and rate limit (30/min per user, else per hashed IP) all return a keyword fallback with `fallback: true`; no retries. Identical queries cached 30 days | PRD F3 and §9; tag test 9/10 at ~1 s; the fallback keeps search working at $0 when the key's $30 cap is hit |
 | 2026-12-13 | `search-parse` runs with the gateway JWT check off and does its own caller check (verified user token, else hashed IP) | The app may use the new non-JWT publishable key; signed-out search must still work |
