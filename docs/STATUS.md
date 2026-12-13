@@ -2,20 +2,19 @@
 
 Update this file at the end of every work session, so the next session (Aya, Claude or Codex) can start without re-reading the chat.
 
-**Last updated** 2026-12-12 · Codex · S1 map and email sign-in
+**Last updated:** 2026-12-12 (night) · by Claude (M1 session 2 + PM chat)
 
-### S1 ready for review on `codex/app-s1`
+### S1 (PR #7, merged 2026-12-12)
 
 The app at `/` shares the Washi & Sumi theme with `/design-preview`. The MapLibre adapter in `lib/map/` styles Liberty, starts at NYC and moves to the device location or Midtown. Events come from the approved upcoming rows in Supabase. The category chips use `search_shops`. Free-text search still has no backend connection. The account sheet handles email magic links, session restoration and sign-out. The install manifest, [data credits](../app/about/page.tsx) and directions helper are in place. No backend changes.
 
 Build, lint and typecheck passed. Chrome checks covered 320–1366px layouts, location allowed and denied, map and data retries, event expiry, category selection, auth redirects and the preview. The live events query returned zero rows. [Phone screenshots](screenshots/app-s1/) show the real empty state and city view, a labeled event fixture and the sign-in form. Auth responses were simulated locally. Real email delivery and a physical phone pass remain untested.
 
-### Hi-fi preview
 
-Aya selected **A · Washi & Sumi**. The [Midtown map](https://www.figma.com/design/8a2aWrNpgXrmc2RlBwUNf1/UX---FinalProject-WireFrame?node-id=61-887) adds cherry groves and Sat, Mar 27 as a sample spring date. The B comparison and original low-fidelity page remain available in Figma. [Review the screens and components](design/README.md) for S1, S5, S3, S8 and the goshuin book.
-
-PR #4 added `/design-preview`, theme tokens, 14 artwork pairs and 12 screenshots. All preview places and leads are fictional. The illustrated maps and Figma frames show “© OpenStreetMap contributors · OpenFreeMap”. S3 Go opens a Google Maps directions URL with sample Midtown coordinates. Other preview interactions use local state.
-
+### Live now
+- App (PR #7 branch, Vercel): https://finding-japan-nyc.vercel.app — Vercel ↔ GitHub linked; every PR gets a preview URL.
+- Data: **246 shops approved** (`approve_shop_candidates()` run 2026-12-12 with Aya's OK), 31 hours published, **10 events approved** (Aya: "all").
+- Hi-fi: Figma file (direction **A · Washi & Sumi**), code preview at `/design-preview` (PR #4 merged).
 
 ## Where things stand
 
@@ -27,10 +26,17 @@ Done:
 - **2026-12-10 M1 session 1 (branch `claude/m1-backend-core`):**
   - Live database: 11 tables, enums, RLS, explicit grants, storage buckets (`stamp-art` public, `find-card-photos` private), 10 category stamp motifs seeded. Migrations in `supabase/migrations/` (match the live versions).
   - Auth: profile row created on sign-up (trigger). Email magic link is Supabase's default.
-  - `collect-stamp` edge function deployed (500 m rule, accuracy cap, one per NYC day). Its Places coordinate refresh is obsolete after the open-map decision (step 4c).
+  - `collect-stamp` edge function deployed (500 m rule, accuracy cap, one per NYC day).
   - `answer_stamp` and `search_shops` RPCs live.
   - Tested inside a rolled-back transaction: distance rule, too far / too rough, repeat collect, answer once, closed → flag, tradition votes, visitor report → search, "reported missing", RLS blocks (direct stamp insert, self-promote to admin, non-admin shop insert, anon calling `collect_stamp`, anon seeing pending shops). Supabase security advisor: only the intended `answer_stamp` note.
   - `lib/database.types.ts` generated; `docs/API.md` written (live + planned endpoints).
+
+- **2026-12-12 M1 session 2 (branch `claude/m1-open-map-stack`):**
+  - Migrations: `motif_policies`, `open_data_shops` (open-data shop fields, review columns on `ingest_queue`, `approve_shop_candidates()`), `enable_http_for_imports`, `enrich_hours_events` (hours rows, `shops.hours_weekly`, event series), `approve_hours_nyc_date`. Types regenerated; `docs/API.md` updated (shop page, hours, event series, admin review).
+  - `collect-stamp` v2 without the Places refresh; HTTP smoke test from the browser passed (no auth → 401, non-user → `not_signed_in`, GET → 405, CORS ok). A signed-in collect over HTTP is still untested (needs the app's login).
+  - Imported into `ingest_queue`: 451 shop candidates (449 + Kettl Matcha Sen Mon Ten and Fujisan by hand), 246 pre-approved; 104 hours (48 pre-approved). Into `events`: 10 events (from 17 listings), all pending. Scripts: `supabase/imports/`, `scripts/build_events_sql.py`.
+  - Dry run of `approve_shop_candidates()` (rolled back): 246 shops, 31 hours published, 7 events linked, 0 problems; anon search returns them.
+  - Review guide: `docs/REVIEW.md`. PR #2 closed (already on main).
 
 In progress: nothing.
 
@@ -39,17 +45,15 @@ In progress: nothing.
 1. Done 2026-12-10: Aya confirmed own `shops.name` and the 500 m accuracy cap; PR #1 merged.
 2. Done 2026-12-10: admin account `ayaluo0626@gmail.com` invited from the dashboard and set to `role = admin` (accept the invite email to sign in).
 3. Done 2026-12-10: Auth URL configuration: Site URL `http://localhost:3000`, redirect `http://localhost:3000/**`. **Add the Vercel URL to both once the site is deployed.**
-4. **Claude (next session), M1 continued — open-map stack (DECISIONS 2026-12-12):**
-   a. Apply the pending `motif_policies` migration (session notes below).
-   b. Migration `open_data_shops`: `shops.place_id` nullable; add `source`, `source_id` (unique per source), `address`, `website`, `instagram`, `hours_text`, `hours_source_url`, `hours_checked_at`; drop `coords_fetched_at` use. Same open-data fields on `ingest_queue` payload. Regenerate `lib/database.types.ts`; update `docs/API.md` (shop fields, no `place-details`).
-   c. `collect-stamp`: remove the Places coordinate refresh; coordinates come from `shops`. Redeploy and HTTP smoke test.
-   d. Import `data/discovery/candidates_20261212.jsonl` (449 rows: 259 yes, 190 possible, 24 closure flags) into `ingest_queue` with the AI verdict; known issues: Midoriya Park Slope geocoded in Manhattan, Kettl Matcha Sen Mon Ten and Fujisan missing (add by hand).
-   e. Give Aya a simple way to review before `/admin` exists (e.g. a Supabase view she can edit, or a sheet to tick, then approve in bulk).
-   f. `search-parse` (needs `OPENAI_API_KEY`).
-   g. Gate check (ROADMAP): all obvious places covered (known list 100% after manual adds), 30+ approved floor, tags 8/10.
-5. **Aya:** merge PR #3 (discovery); OpenAI project + hard limit $50 / alert $30, key into Supabase Edge Function secrets; Vercel ↔ GitHub link. **No Google Cloud setup needed.**
-6. **Aya:** deadline; finish Figma hi-fi (Codex task `docs/codex/hifi.md`); review the 449 candidates once imported.
-7. **Codex** · After S1 review, wire free-text search and results when `search-parse` is ready. The full S2 event card and its actions are still ahead.
+4. **Aya: rest of the review** (`docs/REVIEW.md`): 246 pre-approved shops and all 10 events are live. Still open: Midoriya Park Slope location, coordinates for Kettl Matcha Sen Mon Ten and Fujisan, flagged rows (Ippodo closed, Foula moved), 190 "possible" rows, 56 hours without a decision. Check the KINKA Shimekazari link (URL slug says matcha-101).
+5. **Claude (next session), M1 gate:**
+   a. `search-parse` once `OPENAI_API_KEY` is in Edge Function secrets (not there on 2026-12-12); then the 10-query tag test (needs ≥ 8/10).
+   b. Gate check after Aya's review: known list 24/24 approved; chain branches checked against brand store pages (Codex task); 30+ approved.
+   c. Signed-in HTTP test of `collect-stamp` once the app has login (or with a test user Aya creates).
+   d. Cleanup migration: drop `shops.coords_fetched_at`.
+6. **Aya:** PRs #3, #4, #5 merged. Add `https://finding-japan-nyc.vercel.app/**` and `https://*-ayaluo0626-9512s-projects.vercel.app/**` to Supabase Auth redirect URLs (Site URL → the vercel.app URL). OpenAI project + hard limit $50 / alert $30, key into Edge Function secrets.
+7. **Aya:** deadline.
+8. **Codex:** check chain branches against official store locators (MUJI, Daiso, Uniqlo, Kinokuniya, Sunrise Mart, BOOKOFF, Beard Papa's, Shiseido) and list missing branches; icon set running (`codex/icon-set`; Claude then maps new event types in the DB). Next: S2 event card + S3 shop page + adaptive event window (PRD F1).
 
 ## Blockers / open questions
 
@@ -61,20 +65,9 @@ In progress: nothing.
 
 ## Session notes
 
-Pending migration (apply next session as `motif_policies`):
-
-```sql
-drop policy "motifs: admin write" on public.stamp_motifs;
-create policy "motifs: admin insert" on public.stamp_motifs
-  for insert to authenticated with check ((select private.is_admin()));
-create policy "motifs: admin update" on public.stamp_motifs
-  for update to authenticated
-  using ((select private.is_admin())) with check ((select private.is_admin()));
-create policy "motifs: admin delete" on public.stamp_motifs
-  for delete to authenticated using ((select private.is_admin()));
-```
-
-Edge functions import `npm:@supabase/supabase-js@2` (jsr.io was unreachable from the build sandbox). Type-check with `deno check supabase/functions/<name>/index.ts`.
+- Supabase's MCP `apply_migration` asks Aya to confirm destructive SQL (drop column, drop policy). If she isn't watching, it times out and can't be retried in the same turn: prefer non-destructive migrations, or warn her first.
+- Imports: `supabase/imports/*.sql` run with `execute_sql` (data, not schema). They download pinned files from GitHub and check SHA-256.
+- Edge functions import `npm:@supabase/supabase-js@2` (jsr.io unreachable from the sandbox). Type-check with `deno check supabase/functions/<name>/index.ts`. The sandbox can't reach supabase.co; HTTP tests run from Aya's Chrome.
 
 ## How to start a session
 
