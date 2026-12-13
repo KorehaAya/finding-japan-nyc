@@ -23,6 +23,7 @@ export type Database = {
           confidence: number | null
           created_at: string
           ends_at: string | null
+          event_type: string
           icon: Database["public"]["Enums"]["event_icon"]
           id: string
           is_sample: boolean
@@ -55,6 +56,7 @@ export type Database = {
           confidence?: number | null
           created_at?: string
           ends_at?: string | null
+          event_type?: string
           icon?: Database["public"]["Enums"]["event_icon"]
           id?: string
           is_sample?: boolean
@@ -86,6 +88,7 @@ export type Database = {
           confidence?: number | null
           created_at?: string
           ends_at?: string | null
+          event_type?: string
           icon?: Database["public"]["Enums"]["event_icon"]
           id?: string
           is_sample?: boolean
