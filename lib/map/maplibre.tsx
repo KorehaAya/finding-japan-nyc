@@ -2,7 +2,7 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Map as GLMap, Marker, setWorkerUrl } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
-import type { Camera, MapMarker, MapViewProps } from ".";
+import type { Camera, MapMarker, MapViewProps, Viewport } from ".";
 import { washiStyle } from "./style";
 
 const styleUrl = process.env.NEXT_PUBLIC_MAP_STYLE_URL || "https://tiles.openfreemap.org/styles/liberty";
@@ -21,6 +21,9 @@ function Pin({ map, marker }: { map: GLMap; marker: MapMarker }) {
   const [element] = useState(() => {
     const node = document.createElement("div");
     node.style.display = "grid";
+    // Only the target within a marker should catch taps. Multiple markers
+    // can share the same coordinate, with their buttons spread out around it.
+    node.style.pointerEvents = "none";
     return node;
   });
   const { lat, lng } = marker;
@@ -32,7 +35,7 @@ function Pin({ map, marker }: { map: GLMap; marker: MapMarker }) {
 }
 
 export default function MapLibreView({
-  initialCamera, camera, markers, layers, onVisibleChange, onUserMove, onStatus,
+  initialCamera, camera, candidates, markers, layers, onVisibleChange, onUserMove, onStatus,
 }: MapViewProps) {
   const container = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<GLMap>();
@@ -88,11 +91,15 @@ export default function MapLibreView({
     function report(view: GLMap) {
       // A tilted viewport is a trapezoid. Its geographic bounding box overcounts.
       const { clientWidth, clientHeight } = view.getContainer();
-      const visible = markers.filter(point => {
+      // Project all candidates, including types currently outside their date windows.
+      const visible: Viewport["visible"] = new Map();
+      for (const point of candidates) {
         const { x, y } = view.project(point);
-        return x >= 0 && x <= clientWidth && y >= 0 && y <= clientHeight;
-      });
-      onVisibleChange(visible.map(point => point.id));
+        if (x >= 0 && x <= clientWidth && y >= 0 && y <= clientHeight) {
+          visible.set(point.id, { x, y });
+        }
+      }
+      onVisibleChange({ width: clientWidth, height: clientHeight, visible });
     }
     const update = () => report(map);
     update();
@@ -102,7 +109,7 @@ export default function MapLibreView({
       map.off("moveend", update);
       map.off("resize", update);
     };
-  }, [map, markers, onVisibleChange]);
+  }, [map, candidates, onVisibleChange]);
 
   return <>
     <div ref={container} style={{ position: "absolute", inset: 0 }} aria-label="Interactive map" />

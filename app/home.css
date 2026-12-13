@@ -81,7 +81,7 @@
     color: var(--spring);
     letter-spacing: -.25px;
   }
-  & :is(.account-button, .locate, .map-credit, .map-card, .map-loading) {
+  & :is(.account-button, .locate, .go-back, .map-credit, .map-card, .map-loading) {
     pointer-events: auto;
     background: var(--card);
     border-radius: var(--radius-pill);
@@ -153,53 +153,6 @@
   }
 }
 
-/* Pins are anchored at the icon. The title can grow below without moving it. */
-.home-screen .event-pin, .home-screen .shop-pin {
-  position: relative;
-  color: var(--on-accent);
-  font: 700 var(--text-chip)/1.3 var(--font-sans);
-  border-radius: var(--marker);
-  & .pin-art {
-    display: grid;
-    place-items: center;
-    width: 52px;
-    height: 52px;
-    background: var(--fiber) var(--accent);
-    border: 3px solid var(--card);
-    border-radius: inherit;
-    box-shadow: var(--pin);
-  }
-  & .pin-art::after {
-    content: "";
-    position: absolute;
-    bottom: -1px;
-    width: 10px;
-    height: 10px;
-    background: var(--accent);
-    transform: rotate(45deg);
-    box-shadow: 2px 2px var(--card);
-    border-radius: var(--radius-detail);
-  }
-  & .pin-art img { filter: brightness(0) invert(1); }
-  & .pin-caption {
-    position: absolute;
-    top: calc(100% + 7px);
-    width: max-content;
-    max-width: 152px;
-    box-shadow: var(--floating);
-    border-radius: var(--radius-card);
-    padding: 5px 10px;
-    background: var(--card);
-    color: var(--ink);
-  }
-  & .pin-caption span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-  & .pin-caption small { font-size: var(--text-note); font-weight: 500; }
-  &[aria-pressed="true"] .pin-caption { color: var(--paper); background: var(--ink); }
-}
-.home-screen .shop-pin {
-  & .pin-art { width: 36px; height: 36px; border-width: 2px; background-color: var(--secondary); }
-  & .pin-art::after { display: none; }
-}
 .position-dot {
   display: block;
   pointer-events: none;
@@ -222,18 +175,6 @@
   & span { flex: 1; }
   & small { display: block; font-size: var(--text-chip); color: var(--muted); font-weight: 500; }
 }
-.map-region .place-details {
-  position: relative;
-  align-self: end;
-  padding-bottom: var(--xs);
-  & h2 { padding-right: var(--safe); font-size: var(--text-panel); }
-  & p { margin-block: var(--compact); }
-  & .close { position: absolute; top: var(--xs); right: var(--xs); }
-  & .source-line, & a { display: flex; align-items: center; gap: var(--gap); }
-  & .source-line { color: var(--muted); font-size: var(--text-chip); }
-  & a { color: var(--secondary); font-weight: 700; min-height: var(--safe); gap: var(--spacing); }
-  & a svg { width: 16px; height: 16px; }
-}
 
 /* The map can resize as the sheet expands or the keyboard opens. */
 .home-sheet {
@@ -254,7 +195,7 @@
     background: var(--stroke);
     border-radius: var(--radius-pill);
   }
-  & section, & .account-panel form { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--grid); }
+  & > section, & .account-panel form { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--grid); }
   & .view-switch { display: flex; border-radius: var(--radius-pill); background: var(--soft); }
   & .view-switch button {
     min-width: 70px;
@@ -325,14 +266,14 @@
   .map-region { --map-inset: 6px; --footer: 28px; }
   .map-region .empty { margin-top: 0; padding-block: var(--spacing); }
   .home-sheet { padding-bottom: var(--inset); }
-  .home-sheet section { gap: var(--compact); }
+  .home-sheet > section { gap: var(--compact); }
 }
-@media (min-width: 800px) and (min-height: 601px) {
+/* The side sheet must leave the selected pin at the center of the map clear. */
+@media (min-width: 940px) and (min-height: 601px) {
   .map-region { margin-bottom: 0; --footer: var(--section); }
   .home-sheet { position: absolute; width: 416px; left: var(--section); bottom: var(--section); border-radius: var(--top); }
   .map-region .map-footer { justify-content: end; inset-inline: 460px var(--section); }
   .map-region .map-credit { max-width: none; }
   .map-region .map-overlay { left: 460px; }
   .map-region .empty { margin: 0; }
-  .map-region .place-details { align-self: center; }
 }

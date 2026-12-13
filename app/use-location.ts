@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Camera, Point } from "../lib/map";
 
 export const city: Camera = {
@@ -6,6 +6,18 @@ export const city: Camera = {
 };
 const midtown = { lat: 40.7536, lng: -73.982 };
 const local = (center: Point): Camera => ({ center, zoom: 15.7, pitch: 50, bearing: -8 });
+
+// Keep the camera stable through time updates and data refreshes so panning
+// stays under the visitor's control.
+export function useVisitCamera(point: Point | null | undefined, nearby: boolean) {
+  const lat = point?.lat, lng = point?.lng;
+  return useMemo<Camera | null>(() => {
+    if (lat == null || lng == null) return null;
+    if (!nearby) return local({ lat, lng });
+    // Frame a 1 km radius at NYC's latitude, with room for the pin edges.
+    return { bounds: [{ lat: lat - .0105, lng: lng - .013 }, { lat: lat + .0105, lng: lng + .013 }] };
+  }, [lat, lng, nearby]);
+}
 
 export function useLocation() {
   const [position, setPosition] = useState<Point>();
@@ -54,6 +66,5 @@ export function useLocation() {
     showCity: () => move("New York City", { ...city }),
     nearby: () => move(position ? "Near you" : "Midtown", local(position ?? midtown)),
     pan: () => move("New York City", null),
-    focus: (point: Point) => move("New York City", local(point)),
   };
 }

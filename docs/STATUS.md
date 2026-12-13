@@ -10,6 +10,14 @@ Update this file at the end of every work session, so the next session (Aya, Cla
 
 Run `npm run icons` after editing SVGs or taxonomy rows. Build, lint, typecheck and `npm run icons:check` passed. Chrome checks covered 320–1280 px, search, filtering, marker selection, 44 px targets and both sprite densities. See the [phone](design/screenshots/icons-mobile.png) and [desktop](design/screenshots/icons-desktop.png) previews. Contrast checks cover the illustrated map and seven Liberty fills. Recheck live map overlays at integration.
 
+### S2 and S3 · Codex · 2026-12-12
+
+On `codex/app-s2-s3`, the map widens each event type independently to 7, 30 or 90 days (F1). Open an event or shop from a pin, a list row, `/?event=<id>` or `/?shop=<id>`. The sheets link the venue and its upcoming events, show series and New York hours, open directions and support signed-in saves (F2, F5). Nearby shops use `search_shops` within 1 km of the event. A count opens the shops sharing that part of the map.
+
+Build, lint, typecheck, icon checks and six [discovery tests](../tests/discovery.test.mjs) passed. Chrome checks covered 320–1280 px, approved Supabase listings, location allowed and denied, shared venues, browser history and the design preview. [Phone screenshots](screenshots/app-s2-s3/) use live listings with simulated locations. Auth, save writes and edge cases used intercepted responses. Real email delivery, saved rows on a live account and physical devices remain untested.
+
+The live database already returns `events.event_type`. The query in `lib/discovery.ts` supplies its result type until the backend's regenerated types land on main. No changes to `supabase/` or generated types.
+
 ### S1 (PR #7, merged 2026-12-12)
 
 The app at `/` shares the Washi & Sumi theme with `/design-preview`. The MapLibre adapter in `lib/map/` styles Liberty, starts at NYC and moves to the device location or Midtown. Events come from the approved upcoming rows in Supabase. The category chips use `search_shops`. Free-text search still has no backend connection. The account sheet handles email magic links, session restoration and sign-out. The install manifest, [data credits](../app/about/page.tsx) and directions helper are in place. No backend changes.
@@ -60,7 +68,7 @@ In progress: nothing.
    e. **Event types (do first):** add `events.event_type` (text, check against the 13 event keys in `docs/design/icon-taxonomy.md`, default `other`), classify the 10 live events, expose it in `docs/API.md` and regenerate types, so the app picks the right icon/sprite. Keep `events.icon` for now.
 6. **Aya:** PRs #3, #4, #5 merged. Add `https://finding-japan-nyc.vercel.app/**` and `https://*-ayaluo0626-9512s-projects.vercel.app/**` to Supabase Auth redirect URLs (Site URL → the vercel.app URL). OpenAI project + hard limit $50 / alert $30, key into Edge Function secrets.
 7. **Aya:** deadline.
-8. **Codex:** check chain branches against official store locators (MUJI, Daiso, Uniqlo, Kinokuniya, Sunrise Mart, BOOKOFF, Beard Papa's, Shiseido) and list missing branches; PRs #6, #7, #8 merged 2026-12-12. Next (after 5e): S2 event card + S3 shop page + adaptive event window (PRD F1), prompt in the PM chat.
+8. **Codex:** check chain branches against official store locators (MUJI, Daiso, Uniqlo, Kinokuniya, Sunrise Mart, BOOKOFF, Beard Papa's, Shiseido) and list missing branches. PRs #6, #7 and #8 merged 2026-12-12. S2, S3 and the adaptive event window are on `codex/app-s2-s3`.
 
 ## Blockers / open questions
 
