@@ -80,7 +80,7 @@ Supabase project: **"Aya's Project"**, ref `tnjxxxzwdtcyykrnnmdw`, region us-eas
 profiles        id (= auth.users.id), display_name, role: user | shop_owner | admin
 shops           id, place_id? UNIQUE (optional, future Google adapter), source: overture | foursquare | manual | claimed, source_id,
                 name (own curated name)*, address, website?, instagram?, lat, lng, borough,
-                hours_text?, hours_source_url?, hours_checked_at?,
+                hours_text?, hours_weekly? (for "open now"), hours_source_url?, hours_checked_at?,
                 category (grocery, stationery, books_manga, anime_games, home_goods,
                           japanese_brand, bakery_sweets, cafe_tea, culture_spot, other),
                 -- v1 scope: no ordinary restaurants; area Manhattan + Brooklyn + Queens
@@ -94,7 +94,8 @@ sightings       id, shop_id, item_name, tags text[], source_level:
                 created_by, created_at
 events          id, title, summary, why_go, starts_at, ends_at, shop_id? / place_id?,
                 lat, lng, icon: fireworks | torii | market | other, source_url,
-                source_level, updated_at, status
+                source_level, updated_at, status,
+                occurrences (all sessions of a series), schedule_text, last_ends_at, price, venue_source_id
 saves           user_id, target_type: shop | event, target_id, created_at
 stamps          id, user_id, shop_id, collected_at, distance_band, design_snapshot,
                 open_status?: open | closed | moved, like_level? 1..5 (private),
@@ -103,8 +104,9 @@ stamps          id, user_id, shop_id, collected_at, distance_band, design_snapsh
 find_cards      id, user_id, item_name, tags text[], message, photo_path?, created_at
 find_card_sends card_id, shop_id, status: sent | read | replied, reply, replied_at
 shop_claims     id, shop_id, user_id, status: pending | approved | rejected, evidence
-ingest_queue    id, kind: shop | sighting | event, raw jsonb, ai jsonb,
-                status: pending | approved | rejected, reviewed_by, created_at
+ingest_queue    id, kind: shop | hours | sighting | event, raw jsonb, ai jsonb,
+                status: pending | approved | rejected, reviewed_by, created_at,
+                flat review columns (name, category, borough, lat, lng, flags[], decision, …; see docs/REVIEW.md)
 ```
 \* `name` starts from the open-data name and Aya can correct it at approval. Coordinates are ours (open data) and need no refresh job. Sightings use review status pending | approved | rejected ("Unverified" is derived from `social` source). Full column list: `lib/database.types.ts`.
 

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import sharp from "sharp";
 
-const css = await readFile("app/design-preview/tokens.css", "utf8");
+const css = await readFile("app/theme.css", "utf8");
 function token(name) {
   const value = css.match(new RegExp(`--${name}:\\s*(#[a-f0-9]+);`, "i"))?.[1];
   assert(value, `Missing color token --${name}`);

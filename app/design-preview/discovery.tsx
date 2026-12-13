@@ -8,6 +8,7 @@ import {
 } from "@tabler/icons-react";
 import { Action, Back, Freshness, LeadRow, Shell, Source, Spectrum, Tag } from "./controls";
 import { shops, tags, type Shop } from "./sample";
+import { directionsUrl } from "../../lib/directions";
 
 function Marker({ number, place, click }: { number: number; place: string; click: () => void }) {
   return <button className={`marker pin-${number}`} aria-label={place} onClick={click}>
@@ -108,7 +109,7 @@ export function ShopPage({ shop, onBack }: { shop: Shop; onBack?: () => void }) 
       {expanded && <div className="expanded-note">Today’s hours and events are samples. Check with the shop before making a special trip.</div>}
       <div className="actions">
         <a className="action primary" target="_blank" rel="noopener noreferrer"
-          href={`https://www.google.com/maps/dir/?api=1&destination=${shop.lat},${shop.lng}`}
+          href={directionsUrl(shop.lat, shop.lng)}
           title={`Google Maps directions to ${shop.name} (sample location)`}>
           <IconLocationFilled aria-hidden="true" />Go
         </a>

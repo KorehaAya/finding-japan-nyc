@@ -1,0 +1,32 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import type { ReactNode } from "react";
+
+export type Point = { lat: number; lng: number };
+export type Camera =
+  | { bounds: [Point, Point] }
+  | { center: Point; zoom: number; pitch: number; bearing?: number };
+export type MapMarker = Point & { id: string; content: ReactNode };
+export type MapLayers = { buildings: boolean };
+
+export type MapViewProps = {
+  initialCamera: Camera;
+  // A new camera requests a move. Gestures stay in control between requests.
+  camera: Camera | null;
+  markers: MapMarker[];
+  layers: MapLayers;
+  onVisibleChange: (ids: string[]) => void;
+  onUserMove: () => void;
+  onStatus: (status: "ready" | "error") => void;
+};
+
+export const MapView = dynamic<MapViewProps>(() => import("./maplibre"), { ssr: false });
+
+export function MapAttribution() {
+  return <div className="map-credit">
+    <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap contributors</a>
+    {" · "}
+    <a href="https://openfreemap.org/" target="_blank" rel="noreferrer">OpenFreeMap</a>
+  </div>;
+}

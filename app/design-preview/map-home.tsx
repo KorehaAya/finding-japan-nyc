@@ -5,24 +5,15 @@ import { useRouter } from "next/navigation";
 import garden from "../../docs/design/assets/empty.png";
 import { useState } from "react";
 import {
-  IconAntennaBars5, IconArrowRight, IconBasket, IconBattery4Filled,
-  IconBooks, IconBuildingStore, IconCalendarEvent, IconChevronRight,
-  IconDeviceGamepad2, IconDots, IconHanger, IconHome, IconList, IconLocationFilled,
-  IconMap, IconMapPinFilled, IconMasksTheater, IconPencil, IconSearch,
-  IconTeapot, IconTorii, IconUser, IconWifi, IconX,
+  IconAntennaBars5, IconArrowRight, IconBattery4Filled,
+  IconBuildingStore, IconCalendarEvent, IconChevronRight, IconList, IconLocationFilled,
+  IconMap, IconMapPinFilled, IconSearch, IconTorii, IconUser, IconWifi, IconX,
 } from "@tabler/icons-react";
+import { CategoryChips } from "../../components/category-chips";
 import washi from "./washi.webp";
 import tokyo from "./tokyo.webp";
 
 type Direction = "A" | "B";
-
-const categories = [
-  ["Grocery", IconBasket], ["Stationery", IconPencil], ["Culture", IconMasksTheater],
-  ["Books & manga", IconBooks], ["Tea & sweets", IconTeapot],
-] as const;
-const extra = [
-  ["Home goods", IconHome], ["Anime & games", IconDeviceGamepad2], ["Fashion", IconHanger],
-] as const;
 
 // The low-fi radial mark, with alternating lengths to read as a burst at 28px.
 function Fireworks() {
@@ -48,26 +39,6 @@ export function StatusBar() {
   return <div className="status" aria-hidden="true">
     <span>9:41</span>
     <div className="flex items-center"><IconAntennaBars5 /><IconWifi /><IconBattery4Filled /></div>
-  </div>;
-}
-
-function CategoryChips({ selected, select }: { selected: string; select: (value: string) => void }) {
-  const [expanded, setExpanded] = useState(false);
-  function chip([title, Glyph]: (typeof categories | typeof extra)[number]) {
-    return <button key={title} type="button" aria-pressed={selected === title}
-      className="chip" onClick={() => select(selected === title ? "" : title)}>
-      <Glyph aria-hidden="true" />{title}
-    </button>;
-  }
-  return <div className="categories" role="group" aria-label="Place categories">
-    <div className="chip-row">{categories.slice(0, 3).map(chip)}</div>
-    <div className="chip-row">{categories.slice(3).map(chip)}
-      <button type="button" className="chip more" aria-label={expanded ? "Fewer categories" : "More categories"}
-        aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
-        {expanded ? <IconX /> : <IconDots />}
-      </button>
-    </div>
-    {expanded && <div className="chip-row extra">{extra.map(chip)}</div>}
   </div>;
 }
 

@@ -17,11 +17,12 @@ Status of each endpoint: **live** = deployed and tested at the database level; *
 | Collect a stamp | `functions.invoke("collect-stamp")` | signed in | live |
 | Answer stamp questions | `rpc("answer_stamp")` | signed in | live |
 | Goshuin book | `from("stamps")` | signed in | live |
-| Events on the map | `from("events")` | none | live (table empty until M4 pipeline) |
+| Shop page | `from("shops")` by id | none | live |
+| Events on the map | `from("events")` | none | live (10 events imported 2026-12-12, pending review) |
 | Category motifs | `from("stamp_motifs")` | none | live |
 | Saves | `from("saves")` | signed in | live |
 | Parse a search query (AI tags) | `functions.invoke("search-parse")` | none | planned |
-| ~~Live shop details (Places)~~ | — | — | dropped for v1: hours come from `shops.hours_*` (next migration) |
+| ~~Live shop details (Places)~~ | — | — | dropped for v1: the shop page reads `shops` (hours from official sites) |
 
 Expected outcomes (too far, already collected…) come back as `{ ok: false, error }` with HTTP 200 so the UI can show a message. HTTP 4xx/5xx means a bug or missing sign-in.
 
@@ -63,7 +64,7 @@ const { data, error } = await supabase.rpc("search_shops", {
 
 | Field | Notes |
 |---|---|
-| `shop_id`, `place_id`, `name`, `category`, `lat`, `lng` | `name` is our own name; live Google name/hours come from `place-details` |
+| `shop_id`, `place_id`, `name`, `category`, `lat`, `lng` | `name` is our curated name; `place_id` is always null in v1 (optional Google adapter). Address, links and hours: read the shop row (below) |
 | `distance_m` | null when no location was sent |
 | `tradition` | 0 = traditional … 1 = modern/fusion; **null = hide the spectrum** (fewer than 3 votes and no admin value) |
 | `popularity_30d` | distinct stamp collectors in 30 days |
@@ -169,16 +170,44 @@ RLS returns only her own stamps. Cache them on the device for offline pages.
 
 ---
 
+## Shop page (F5)
+
+No Google call: everything comes from our `shops` row (open data + official sites).
+
+```ts
+const { data: shop } = await supabase.from("shops")
+  .select("id, name, category, address, borough, lat, lng, website, instagram, why_go, tradition, popularity_30d, verified, claimed_by, hours_text, hours_weekly, hours_source_url, hours_checked_at")
+  .eq("id", shopId).single();
+```
+
+| Field | UI |
+|---|---|
+| `address` | open-data address; may be a short street address |
+| `website`, `instagram` | "Official site" / "Instagram" links (source level Official). Never scrape Instagram |
+| `hours_text` | the official wording, e.g. "Monday – Saturday: 10:00 a.m. – 8:00 p.m." Always show with "from [site] · checked [date]" using `hours_source_url` and `hours_checked_at`. null → "Hours: see official site" |
+| `hours_weekly` | `{ mon: [["10:00","20:00"]], …, sun: [] }` in NYC time. `[]` = closed that day, missing key = not stated. Use it for "Open now"; if null or today's key is missing, don't show open/closed |
+| Go | open Google Maps by URL: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(name + " " + address)}` (no API key, no Google data stored) |
+
+Attribution in the app credits: "Contains data from Overture Maps and Foursquare OS Places".
+
+---
+
 ## Events on the map (F2)
+
+An event can be a **series**: one row with every session in `occurrences` (e.g. a weekly tea ceremony). `starts_at` / `ends_at` are the first session; `last_ends_at` is the end of the last one.
 
 ```ts
 const nowIso = new Date().toISOString();
 const { data } = await supabase.from("events")
-  .select("id, title, summary, why_go, starts_at, ends_at, venue_name, shop_id, lat, lng, icon, photo_url, source_url, source_level, updated_at, is_sample")
-  .or(`ends_at.gte.${nowIso},and(ends_at.is.null,starts_at.gte.${nowIso})`)
+  .select("id, title, summary, why_go, starts_at, ends_at, last_ends_at, occurrences, schedule_text, venue_name, address, shop_id, lat, lng, icon, price, photo_url, source_url, source_level, checked_at, updated_at, is_sample")
+  .gte("last_ends_at", nowIso)
   .order("starts_at");
 ```
-Only approved events are returned (RLS). Past events must never show.
+
+- Show the **next** session: the first item in `occurrences` whose `ends_at ?? starts_at` is after now. Each item is `{ starts_at, ends_at | null, url }`; use its `url` for "Details" when present.
+- `schedule_text` (e.g. "Weekly on Sundays, 10:30 · Dec 13, Dec 20, Dec 27") goes under the title for series; null for one-off events.
+- `shop_id` is set once the venue's shop is approved; null for venues that aren't in our shop list.
+- Only approved events are returned (RLS). Past events never show because of the `last_ends_at` filter.
 
 ---
 
@@ -197,4 +226,9 @@ await supabase.from("saves").delete().match({ target_type: "shop", target_id: sh
 
 **place-details**: dropped for v1 (no Google). See `docs/DECISIONS.md` 2026-12-12.
 
-**discover-shops** (admin): fills `ingest_queue`. Admin review UI reads `ingest_queue` directly (admin role only).
+## Admin review (for the future /admin page)
+
+Candidates live in `ingest_queue` (admin only): `kind` = `shop` | `hours` (events go straight into `events` with `status = pending`).
+Flat columns for the UI: `name, category, borough, address, lat, lng, website, instagram, ai_verdict (yes | possible), confidence, reason, why_go_draft, flags[], review_note, hours_text, source_url, checked_at, decision (approve | reject | null)`.
+Set `decision`, then `rpc("approve_shop_candidates")`: creates approved shops, publishes approved hours for approved shops (not for claimed shops), links events to their shop, and returns counts plus rows it couldn't apply.
+Events: set `events.status` to `approved` or `rejected`.
