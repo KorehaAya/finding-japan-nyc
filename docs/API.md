@@ -130,7 +130,7 @@ Rule: pass if `distance_m − accuracy_m ≤ 500`. One stamp per user per shop p
   "series": "community",          // community | shop (claimed shop's own design)
   "shop_name": "…",
   "category": "books_manga",
-  "motif_key": "makimono",        // see stamp_motifs; draw the seal with text only while motif_path is null
+  "motif_key": "makimono",        // see stamp_motifs. The app uses its local category motif when motif_path is null.
   "motif_path": null,             // path in the public `stamp-art` bucket
   "design_path": null,            // claimed shop design, when series = shop
   "seed": 316917478               // use for the random tilt + ink texture, so a page always looks the same

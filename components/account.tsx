@@ -4,11 +4,17 @@ import { IconMail, IconUser, IconUserCheck, IconX } from "@tabler/icons-react";
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { getSupabase } from "../lib/supabase";
+import { clearPrivateData, switchBookOwner } from "../lib/book-cache";
+import { prepareOfflineBook } from "../lib/offline-book";
+import { BookIcon } from "./icons";
+
+type Purpose = "save" | "collect" | "renew" | "book";
 
 export function useAccount() {
   const [email, setEmail] = useState<string>();
   const [userId, setUserId] = useState<string>();
-  const [saving, setSaving] = useState(false);
+  const [purpose, setPurpose] = useState<Purpose>();
+  const [ready, setReady] = useState(!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
   const [open, setOpen] = useState(false);
   const [invalidLink, setInvalidLink] = useState(false);
 
@@ -17,9 +23,16 @@ export function useAccount() {
     if (!db) return;
     const hash = new URLSearchParams(window.location.hash.slice(1));
     const { data } = db.auth.onAuthStateChange((event, session) => {
+      const owner = session?.user.id;
+      if (event === "SIGNED_OUT") clearPrivateData();
+      if (owner) switchBookOwner(owner);
+      setReady(true);
       setEmail(session?.user.email);
-      setUserId(session?.user.id);
-      if (event === "SIGNED_IN" && session) setOpen(false);
+      setUserId(owner);
+      if (event === "SIGNED_IN" && session) {
+        setPurpose(undefined);
+        setOpen(false);
+      }
       if (event === "INITIAL_SESSION" && !session && hash.has("error_description")) {
         setInvalidLink(true);
         setOpen(true);
@@ -28,27 +41,35 @@ export function useAccount() {
     return () => data.subscription.unsubscribe();
   }, []);
 
+  useEffect(() => {
+    if (userId) void prepareOfflineBook();
+  }, [userId]);
+
   function close() {
     setOpen(false);
-    setSaving(false);
+    setPurpose(undefined);
     setInvalidLink(false);
   }
 
   return {
-    open, close, userId,
-    promptSave: () => { setSaving(true); setOpen(true); },
+    open, close, userId, ready,
+    promptSave: () => { setPurpose("save"); setOpen(true); },
+    promptCollect: (renew = false) => { setPurpose(renew ? "renew" : "collect"); setOpen(true); },
     button: <button className="account-button" aria-expanded={open}
       aria-label={email ? `Signed in as ${email}` : "Sign in"}
       onClick={() => open ? close() : setOpen(true)}>
       {email ? <><IconUserCheck />Account</> : <><IconUser />Sign in</>}
     </button>,
-    panel: open && <AccountPanel email={email} invalidLink={invalidLink} saving={saving && !userId} close={close} />,
+    panel: open && <AccountPanel email={purpose === "renew" ? undefined : email}
+      invalidLink={invalidLink} purpose={purpose} close={close} />,
   };
 }
 
-function AccountPanel({ email, invalidLink, saving, close }: {
-  email?: string; invalidLink: boolean; saving: boolean; close: () => void;
+export function AccountPanel({ email, invalidLink, purpose, close }: {
+  email?: string; invalidLink: boolean; purpose?: Purpose; close: () => void;
 }) {
+  const title = purpose === "save" ? "Sign in to save" : purpose === "collect" ? "Sign in to collect"
+    : purpose === "renew" ? "Sign in again" : purpose === "book" ? "Sign in to view your book" : "Sign in";
   const [sent, setSent] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState(invalidLink ? "This link has expired. Request a new one." : "");
@@ -67,7 +88,7 @@ function AccountPanel({ email, invalidLink, saving, close }: {
       } else {
         const address = String(new FormData(event.currentTarget).get("email")).trim();
         const { error } = await db.auth.signInWithOtp({
-          email: address, options: { emailRedirectTo: window.location.origin + (window.location.search ? "/" + window.location.search : "") },
+          email: address, options: { emailRedirectTo: location.origin + location.pathname + location.search },
         });
         if (error) throw error;
         setSent(address);
@@ -81,15 +102,20 @@ function AccountPanel({ email, invalidLink, saving, close }: {
 
   return <section className="account-panel" aria-label="Account">
     <div className="sheet-heading">
-      <h2>{email ? "Your account" : sent ? "Check your inbox" : saving ? "Sign in to save" : "Sign in"}</h2>
+      <h2>{email ? "Your account" : sent ? "Check your inbox" : title}</h2>
       <button aria-label="Close account" onClick={close}><IconX /></button>
     </div>
     {sent && !email ? <>
       <p role="status">We sent a sign-in link to <strong>{sent}</strong>. Open it to finish signing in.</p>
       <button className="primary-button" onClick={() => setSent("")}>Use a different email</button>
     </> : <form onSubmit={submit}>
-      {email ? <p>Signed in as <strong>{email}</strong></p> : <>
-        <p>{saving ? "Open the link in your email, then tap Save on this page." :
+      {email ? <>
+        <p>Signed in as <strong>{email}</strong></p>
+        <a className="book-link" href="/book"><BookIcon size={20} />Goshuin book</a>
+      </> : <>
+        <p>{purpose === "save" ? "Open the link in your email, then tap Save on this page." :
+          purpose === "collect" || purpose === "renew" ? "Open the link in your email, then tap Collect stamp at the shop." :
+          purpose === "book" ? "Your stamps and visit answers are private. Open the link in your email to see them." :
           "Get a one-time link by email. You can explore without an account."}</p>
         <label>Email address
           <input type="email" name="email" autoComplete="email" placeholder="you@example.com" required />

@@ -1,0 +1,16 @@
+.seal {
+  display: block;
+  color: var(--accent);
+  width: var(--seal-size, 204px);
+  max-width: 100%;
+  aspect-ratio: 1;
+  flex: none;
+  font-family: var(--title-face);
+  font-weight: 700;
+  letter-spacing: -.4px;
+}
+
+.date {
+  font: 700 15px var(--font-sans);
+  letter-spacing: .65px;
+}

@@ -2,7 +2,15 @@
 
 Update this file at the end of every work session, so the next session (Aya, Claude or Codex) can start without re-reading the chat.
 
-**Last updated:** 2026-12-13 (afternoon) · by Claude (pending migrations applied)
+**Last updated:** 2026-12-13 · by Claude (pending migrations applied) and Codex (S8 and private book)
+
+### S8 and goshuin book · Codex · 2026-12-13
+
+`codex/app-s8-book` adds Collect stamp to the S3 shop sheet. Each signed-in tap requests one precise position and sends it to `collect-stamp`. The returned snapshot and NYC date go into the book before optional answers. Skipping makes no RPC. Account → Goshuin book opens `/book`. Swipe or use the arrows, then tap a page to see the shop and private answers. A service worker scoped to the book caches its public shell and static assets. The separate on-device book belongs to one account and clears on sign-out or account change.
+
+For Find, pass the result's item name as `findItem` to `VisitSheet` or `VisitActions`. Separate result controls can call `rememberFindIntent(shopId, itemName)` from `lib/find-intent.ts` on Go or Save. The helper expires each shop's intent after 24 hours. The live search form on this base branch still shows a placeholder. No changes to Supabase.
+
+Build, lint, typecheck and [stamp tests](../tests/stamps.test.mjs) passed. Chrome checks used simulated locations, sessions and API responses. They covered repeat visits, retries, skipped answers, reduced motion, touch navigation, offline opening and reloading, sign-out across tabs and account switching. The [phone screenshots](screenshots/app-s8-book/) use fictional sample data. A signed-in live visit and physical phone check are still open.
 
 ### Icons (PR #8, merged 2026-12-12)
 
@@ -75,7 +83,7 @@ In progress: nothing.
       - Tag test: **9 / 10** (target 8: met).
       - Chain branches vs. official store locators: not checked yet (Codex task, item 8).
       - Gate passes once the 3 known places are fixed and approved and the chain check finds no missing branch.
-   c. Signed-in `collect-stamp` test. The app has no stamp screen yet, so it runs in Aya's Chrome with her own session (token never printed): Aya opens https://finding-japan-nyc.vercel.app in Chrome, taps the account button, enters her email, and opens the sign-in link from the email **in the same Chrome**. Then Claude calls `collect-stamp` from that page for an approved shop, checks the stamp row, and deletes the test stamp. Never share a login token or session in chat.
+   c. Signed-in `collect-stamp` test. Once S8 is deployed, Aya can sign in to the [app](https://finding-japan-nyc.vercel.app) in Chrome, open the email link in the same browser and tap Collect stamp at an approved shop. Verify the visit appears in her book. Never share a login token or session in chat.
    d. Done 2026-12-13: `shops.coords_fetched_at` dropped.
    e. Done 2026-12-13: `events.event_type`.
    f. **Decide (PM chat):** item searches find 0 shops until item leads exist (`sightings` is empty). Option: let `search_shops` item mode also match shop names, why-go text and the parsed category, ranked below real leads.
@@ -91,7 +99,6 @@ In progress: nothing.
 - Anonymous sign-in or email only (currently email only)
 - Claim verification method
 - Stamp naming in Japanese copy
-- Motif art for the 10 categories (until then the seal is text only)
 
 ## Session notes
 

@@ -1,0 +1,164 @@
+.book {
+  display: flex;
+  flex-direction: column;
+  margin: auto;
+  min-height: 100dvh;
+  padding: max(18px, env(safe-area-inset-top)) 0 max(22px, env(safe-area-inset-bottom));
+  color: var(--ink);
+  background: var(--fiber) var(--soft);
+  font: 500 var(--text-control)/1.45 var(--font-sans);
+  letter-spacing: -.15px;
+  overflow-wrap: anywhere;
+}
+
+.book :is(button, a) {
+  cursor: pointer;
+  min-height: var(--safe);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--xs);
+  font-weight: 600;
+  color: var(--secondary);
+}
+.book :is(button, a, input):focus-visible { outline: 3px solid var(--secondary); outline-offset: 2px; }
+.book header, .reader, .login, .empty {
+  width: min(100%, 500px);
+  margin-inline: auto;
+}
+.book header, .meta, .paging, .answers p {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--compact);
+}
+.book header, .meta { padding-inline: var(--gutter); }
+.book h1, .book h2, .leaf strong {
+  font: 700 var(--text-feature)/1.32 var(--title-face);
+  letter-spacing: -.8px;
+  color: var(--ink);
+}
+.book header > span, .answers b { display: inline-flex; align-items: center; gap: 4px; }
+.book header > span { color: var(--secondary); font-size: var(--text-tag); }
+.book header a, .paging button {
+  width: var(--safe);
+  border-radius: 50%;
+  box-shadow: var(--floating);
+  background: var(--card);
+}
+.reader, .accordion, .leaf, .leaf button, .empty {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+.meta, .hint, .leaf button, .message {
+  color: var(--muted);
+  font-size: var(--text-tag);
+  font-weight: 500;
+}
+.meta { margin: var(--section) 0 var(--gap); }
+.accordion {
+  position: relative;
+  padding-inline: 32px;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+}
+.accordion::before, .accordion::after {
+  content: "";
+  position: absolute;
+  inset-block: 10px;
+  width: 29px;
+  background: var(--fold), var(--fiber), var(--paper);
+}
+.accordion::before { left: 0; }
+.accordion::after { right: 0; transform: scaleX(-1); }
+.leaf {
+  justify-content: center;
+  padding: 24px 18px;
+  background: var(--fold), var(--fiber), var(--paper);
+  border: 1px solid var(--stroke);
+  box-shadow: var(--leaf);
+}
+.leaf button {
+  width: 100%;
+  gap: 10px;
+  color: var(--muted);
+  font-weight: 500;
+}
+.leaf button[aria-expanded=true] { flex: none; --seal-size: 192px; }
+.folio { font-size: 11px; font-weight: 700; letter-spacing: 2px; color: var(--secondary); text-transform: uppercase; }
+.leaf strong { max-width: 100%; font-size: var(--text-book); }
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--safe);
+  font: 600 var(--text-control)/1 var(--font-sans);
+  color: var(--secondary);
+}
+.answers {
+  border-top: 1px solid var(--stroke);
+  padding-top: var(--grid);
+  margin-top: var(--compact);
+  font-size: var(--text-chip);
+  display: grid;
+  gap: 10px;
+}
+.answers b { text-align: right; flex-shrink: 0; max-width: 55%; font-weight: 600; }
+.answers svg { flex-shrink: 0; }
+.paging { width: 214px; margin: var(--gutter) auto var(--compact); }
+.paging button:disabled { cursor: default; opacity: .4; }
+.hint { text-align: center; }
+.empty, .login {
+  margin-block: auto;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 30px;
+  gap: 12px;
+}
+.empty > svg, .login > svg { color: var(--accent); margin: 0 auto 16px; }
+.message { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 12px; }
+.login :global(.sheet-heading), .login section, .login form, .login label { display: grid; gap: var(--grid); }
+.login :global(.sheet-heading) { grid-template-columns: 1fr auto; align-items: center; text-align: left; }
+.login :global(.sheet-heading) button { width: var(--safe); }
+.login label { text-align: left; gap: 6px; }
+.login input { border-radius: var(--curve); background: var(--card); padding: 12px; font-size: 16px; min-width: 0; }
+.login :global(.primary-button) { background: var(--accent); border-radius: var(--radius-action); color: white; }
+.login [role=alert] { color: var(--accent); }
+
+@media (max-width: 380px) {
+  .book { --gutter: 12px; }
+  .book h1 { font-size: 20px; }
+  .accordion { padding-inline: 20px; }
+  .accordion::before, .accordion::after { width: 17px; }
+  .leaf { padding-inline: 12px; }
+}
+@media (min-width: 680px) {
+  .book { padding-block: 40px; }
+  .reader { max-height: 820px; }
+  .leaf { --seal-size: 240px; }
+}
+@media (max-height: 780px) {
+  .book { padding-block: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-bottom)); }
+  .meta { margin: 10px 0; }
+  .leaf { padding-block: 14px; --seal-size: 172px; }
+  .leaf button { gap: 6px; }
+  .leaf button[aria-expanded=true] { --seal-size: 146px; }
+  .answers { gap: 6px; margin-top: 0; padding-top: 10px; }
+  .paging { margin-block: 10px 4px; }
+}
+@media (max-height: 600px) {
+  .meta { margin: 6px 0; }
+  .leaf { padding-block: 10px; --seal-size: 140px; }
+  .leaf button[aria-expanded=true] { --seal-size: 120px; }
+  .leaf button { gap: 4px; }
+  .answers { gap: 4px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .leaf { animation: unfold .28s ease-out; transform-origin: left; }
+}
+@keyframes unfold {
+  from { transform: perspective(1000px) rotateY(-12deg); opacity: .7; }
+  to { transform: none; opacity: 1; }
+}
