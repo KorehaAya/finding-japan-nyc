@@ -69,12 +69,14 @@ In-app shopping · live stock from store systems · restock alerts · neighborho
 ### F1 Map home (S1)
 - Opens on all of NYC, then zooms to her location if allowed.
 - Shows event icons only at first. Shop pins appear after a category tap or a search.
+- **Adaptive time window per event type:** each type starts with the next 7 days; if a type has no event in view within 7 days, widen that type to 30 days, then 90 days. Common types (e.g. tea classes) stay at 7 days; rare ones (e.g. a New Year mochitsuki or a matsuri) still appear weeks ahead. Pins beyond 7 days carry a small date chip ("Dec 31") and a lighter style; at most 3 widened pins per type and about 20 event pins in view.
 - Bottom sheet: category chips + search bar, in thumb reach.
 
 Acceptance:
 - [ ] Location allowed → map centers on her within 3 s.
 - [ ] Location denied or unavailable → map centers on Midtown Manhattan, no error wall; distances are hidden; a small "Use my location" button stays available.
-- [ ] No events in view → a short line "No events nearby this week" with a "Show all NYC" action.
+- [ ] No events in view even after widening to 90 days → a short line "No events nearby in the next 3 months" with a "Show all NYC" action.
+- [ ] A rare type with its only event 6 weeks away still shows a pin with its date chip; a type with 5 events this week shows only this week's.
 - [ ] Map attribution ("© OpenStreetMap contributors · OpenFreeMap") visible at all times.
 
 ### F2 Events (S2)
