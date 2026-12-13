@@ -244,6 +244,18 @@
   & .account-panel label { display: grid; gap: var(--xs); font-weight: 600; }
   & .account-panel input { padding-inline: var(--gap); border: 1px solid var(--stroke); border-radius: var(--curve); background: var(--card); }
   & .form-error { color: var(--accent); }
+  & .book-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--compact);
+    min-height: var(--safe);
+    color: var(--secondary);
+    background: var(--card);
+    border: 1px solid var(--stroke);
+    border-radius: var(--radius-pill);
+    font-weight: 600;
+  }
   & .about-link { color: var(--secondary); line-height: var(--safe); text-align: center; }
 }
 

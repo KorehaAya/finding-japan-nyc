@@ -4,7 +4,7 @@ import { IconArrowLeft, IconCheck, IconX } from "@tabler/icons-react";
 import washi from "./washi.webp";
 import { MapCredit, StatusBar } from "./map-home";
 import { type Shop } from "./sample";
-import { motifSet } from "./motifs";
+import { motifSet } from "../../lib/stamp-motifs";
 
 export function Phone({ children, label }: { children: ReactNode; label: string }) {
   return <article className="phone washi" data-direction="A" aria-label={label}>{children}</article>;

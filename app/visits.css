@@ -219,6 +219,7 @@
     padding-top: var(--compact);
     border-top: 1px solid var(--stroke);
     &:has(.nearby-action) { grid-template-columns: 1fr 1.16fr 1.8fr; }
+    &:has(.collect-action) { grid-template-columns: 1fr 1.12fr 1.84fr; }
     & a, & button {
       display: flex;
       align-items: center;
@@ -234,6 +235,7 @@
     }
     & .go-action { background: var(--accent); color: var(--on-accent); border-color: transparent; }
     & .nearby-action { font-size: var(--text-control); }
+    & .collect-action { font-size: var(--text-control); color: var(--accent); border-color: currentColor; }
     & p { grid-column: 1 / -1; color: var(--accent); }
   }
 }

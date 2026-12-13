@@ -6,7 +6,7 @@ import { IconBasket, IconLocationFilled, IconBookmark } from "@tabler/icons-reac
 import { Action, Freshness, Source, Spectrum, LeadRow, Tag, Seal, Motif } from "./controls";
 import { Question } from "./goshuin";
 
-import { motifSet } from "./motifs";
+import { motifSet } from "../../lib/stamp-motifs";
 import { shops, entries } from "./sample";
 import fireworks from "../../docs/design/assets/fireworks.png";
 import torii from "../../docs/design/assets/torii.png";

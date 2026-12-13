@@ -3,8 +3,8 @@ import { IconChevronDown, IconChevronUp } from "@tabler/icons-react";
 import type { Place } from "../lib/discovery";
 import { VisitActions, type AccountActions } from "./visit-actions";
 
-export function VisitSheet({ place, children, account, nearby }: {
-  place: Place; children: ReactNode; account: AccountActions; nearby?: () => void;
+export function VisitSheet({ place, children, account, nearby, findItem }: {
+  place: Place; children: ReactNode; account: AccountActions; nearby?: () => void; findItem?: string;
 }) {
   const [expanded, setExpanded] = useState(false);
   const event = "event_type" in place;
@@ -17,6 +17,6 @@ export function VisitSheet({ place, children, account, nearby }: {
       </button>
     </div>
     <div className="visit-body" tabIndex={0}>{children}</div>
-    <VisitActions place={place} account={account} nearby={nearby} />
+    <VisitActions place={place} account={account} nearby={nearby} findItem={findItem} />
   </section>;
 }

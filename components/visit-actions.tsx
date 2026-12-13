@@ -2,12 +2,14 @@ import { useEffect, useState } from "react";
 import { directionsUrl } from "../lib/directions";
 import type { Place } from "../lib/discovery";
 import { getSupabase } from "../lib/supabase";
+import { rememberFindIntent } from "../lib/find-intent";
+import { CollectStamp } from "./collect-stamp";
 import { DirectionsIcon, SaveIcon, SavedIcon } from "./icons";
 
-export type AccountActions = { userId?: string; promptSave: () => void };
+export type AccountActions = { userId?: string; promptSave: () => void; promptCollect: (renew?: boolean) => void };
 
-function SaveButton({ target, id, account }: {
-  target: "shop" | "event"; id: string; account: AccountActions;
+function SaveButton({ target, id, account, onSave }: {
+  target: "shop" | "event"; id: string; account: AccountActions; onSave?: () => void;
 }) {
   const { userId } = account;
   const [saved, setSaved] = useState<boolean | null>(null);
@@ -31,6 +33,7 @@ function SaveButton({ target, id, account }: {
   }, [userId, target, id, attempt]);
 
   async function toggle() {
+    if (!userId || saved === false) onSave?.();
     const db = getSupabase();
     if (!userId || !db) return account.promptSave();
     setFailed(false);
@@ -57,17 +60,20 @@ function SaveButton({ target, id, account }: {
   </>;
 }
 
-export function VisitActions({ place, account, nearby }: {
-  place: Place; account: AccountActions; nearby?: () => void;
+export function VisitActions({ place, account, nearby, findItem }: {
+  place: Place; account: AccountActions; nearby?: () => void; findItem?: string;
 }) {
   const event = "event_type" in place;
+  // Only Find results supply an item. A map category or event is not a search.
+  const remember = !event && findItem ? () => rememberFindIntent(place.id, findItem) : undefined;
   return <div className="visit-actions">
-    <a className="go-action" target="_blank" rel="noopener noreferrer"
+    <a className="go-action" target="_blank" rel="noopener noreferrer" onClick={remember}
       title="Get directions in Google Maps" href={directionsUrl(place.lat, place.lng)}>
       <DirectionsIcon size={20} />Go
     </a>
-    <SaveButton key={`${place.id}:${account.userId}`} account={account}
+    <SaveButton key={`${place.id}:${account.userId}`} account={account} onSave={remember}
       id={place.id} target={event ? "event" : "shop"} />
+    {!event && <CollectStamp key={account.userId} shop={place} owner={account.userId} signIn={account.promptCollect} />}
     {nearby && <button className="nearby-action" onClick={nearby}>See nearby shops</button>}
   </div>;
 }
