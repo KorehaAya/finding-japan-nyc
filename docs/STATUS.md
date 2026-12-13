@@ -2,7 +2,7 @@
 
 Update this file at the end of every work session, so the next session (Aya, Claude or Codex) can start without re-reading the chat.
 
-**Last updated:** 2026-12-12 (night) · by Claude (M1 session 2 + PM chat)
+**Last updated:** 2026-12-13 · by Claude (M1 session 3: event types)
 
 ### Icons (PR #8, merged 2026-12-12)
 
@@ -44,6 +44,8 @@ Done:
   - Dry run of `approve_shop_candidates()` (rolled back): 246 shops, 31 hours published, 7 events linked, 0 problems; anon search returns them.
   - Review guide: `docs/REVIEW.md`. PR #2 closed (already on main).
 
+- **2026-12-13 M1 session 3 (branch `claude/m1-event-types`):** migration `event_type`: `events.event_type` (13 icon keys + `other`, default `other`); the 10 live events classified (3 class, 3 workshop, 2 tea ceremony, 2 exhibition). `docs/API.md`, types, `docs/codex/enrich.md` and `scripts/build_events_sql.py` carry the new field. Gate status unchanged (see 5b). `OPENAI_API_KEY` still not set. Dropping `coords_fetched_at` timed out at the confirmation prompt.
+
 In progress: nothing.
 
 ## Next up
@@ -53,11 +55,11 @@ In progress: nothing.
 3. Done 2026-12-10: Auth URL configuration: Site URL `http://localhost:3000`, redirect `http://localhost:3000/**`. **Add the Vercel URL to both once the site is deployed.**
 4. **Aya: rest of the review** (`docs/REVIEW.md`): 246 pre-approved shops and all 10 events are live. Still open: Midoriya Park Slope location, coordinates for Kettl Matcha Sen Mon Ten and Fujisan, flagged rows (Ippodo closed, Foula moved), 190 "possible" rows, 56 hours without a decision. Check the KINKA Shimekazari link (URL slug says matcha-101).
 5. **Claude (next session), M1 gate:**
-   a. `search-parse` once `OPENAI_API_KEY` is in Edge Function secrets (not there on 2026-12-12); then the 10-query tag test (needs ≥ 8/10).
-   b. Gate check after Aya's review: known list 24/24 approved; chain branches checked against brand store pages (Codex task); 30+ approved.
-   c. Signed-in HTTP test of `collect-stamp` once the app has login (or with a test user Aya creates).
-   d. Cleanup migration: drop `shops.coords_fetched_at`.
-   e. **Event types (do first):** add `events.event_type` (text, check against the 13 event keys in `docs/design/icon-taxonomy.md`, default `other`), classify the 10 live events, expose it in `docs/API.md` and regenerate types, so the app picks the right icon/sprite. Keep `events.icon` for now.
+   a. `search-parse` once `OPENAI_API_KEY` is in Edge Function secrets (checked 2026-12-13: no custom secrets yet); then the 10-query tag test (needs ≥ 8/10).
+   b. Gate check after Aya's review. Status 2026-12-13: 246 shops approved (floor of 30 met); known list 21/24 (open: Midoriya Park Slope location, coordinates for Kettl Matcha Sen Mon Ten and Fujisan); 205 shop rows and 56 hours undecided; chain branches still to check against brand store pages (Codex task).
+   c. Signed-in HTTP test of `collect-stamp`: needs a session. Easiest: Aya signs in on the deployed app and collects a stamp at a nearby approved shop (the app shows the result; Claude checks the stamp row afterwards). Never share a login token or session in chat.
+   d. Cleanup migration `drop_coords_fetched_at` (`alter table public.shops drop column coords_fetched_at;`, nothing references it). Needs Aya to click allow on Supabase's confirmation, so warn her first.
+   e. Done 2026-12-13: `events.event_type`.
 6. **Aya:** PRs #3, #4, #5 merged. Add `https://finding-japan-nyc.vercel.app/**` and `https://*-ayaluo0626-9512s-projects.vercel.app/**` to Supabase Auth redirect URLs (Site URL → the vercel.app URL). OpenAI project + hard limit $50 / alert $30, key into Edge Function secrets.
 7. **Aya:** deadline.
 8. **Codex:** check chain branches against official store locators (MUJI, Daiso, Uniqlo, Kinokuniya, Sunrise Mart, BOOKOFF, Beard Papa's, Shiseido) and list missing branches; PRs #6, #7, #8 merged 2026-12-12. Next (after 5e): S2 event card + S3 shop page + adaptive event window (PRD F1), prompt in the PM chat.

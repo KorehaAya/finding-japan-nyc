@@ -45,9 +45,11 @@ Only events starting in the next 90 days and clearly related to Japanese culture
 {"title": "...", "starts_at": "ISO 8601 with -05:00/-04:00", "ends_at": "... or null",
  "venue_name": "...", "address": "...", "source_id": "matching place id or null",
  "summary": "own words, ≤ 40 words", "why_go_draft": "≤ 15 words",
+ "event_type": "tea_ceremony | workshop | class | exhibition | matsuri | market | performance | film | talk | food_tasting | seasonal | family | fireworks | other",
  "icon": "fireworks | torii | market | other", "price": "free / $X / null",
  "url": "event page", "checked_at": "YYYY-MM-DD", "confidence": 0.0}
 ```
+`event_type` = the main activity, rules in `docs/design/icon-taxonomy.md` (Events): a workshop makes an object, a class teaches a skill, a talk centers on a speaker; use `other` only when none fits.
 All events go to Aya's review queue (a wrong event sends people out for nothing).
 
 ## 3. Validate and report

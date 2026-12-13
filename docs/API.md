@@ -199,12 +199,13 @@ An event can be a **series**: one row with every session in `occurrences` (e.g. 
 ```ts
 const nowIso = new Date().toISOString();
 const { data } = await supabase.from("events")
-  .select("id, title, summary, why_go, starts_at, ends_at, last_ends_at, occurrences, schedule_text, venue_name, address, shop_id, lat, lng, icon, price, photo_url, source_url, source_level, checked_at, updated_at, is_sample")
+  .select("id, title, summary, why_go, event_type, starts_at, ends_at, last_ends_at, occurrences, schedule_text, venue_name, address, shop_id, lat, lng, price, photo_url, source_url, source_level, checked_at, updated_at, is_sample")
   .gte("last_ends_at", nowIso)
   .order("starts_at");
 ```
 
 - Show the **next** session: the first item in `occurrences` whose `ends_at ?? starts_at` is after now. Each item is `{ starts_at, ends_at | null, url }`; use its `url` for "Details" when present.
+- **Icon:** use `event_type` (not the old `icon` column, kept only for now). Keys = the 13 event keys of `docs/design/icon-taxonomy.md`: `tea_ceremony, workshop, class, exhibition, matsuri, market, performance, film, talk, food_tasting, seasonal, family, fireworks`, plus `other`. Map pin image: `pin-event-${event_type}` (`-selected` when active); list/card glyph: `eventIcons[event_type]`. `other` has no sprite: use the generic event glyph.
 - `schedule_text` (e.g. "Weekly on Sundays, 10:30 · Dec 13, Dec 20, Dec 27") goes under the title for series; null for one-off events.
 - `shop_id` is set once the venue's shop is approved; null for venues that aren't in our shop list.
 - Only approved events are returned (RLS). Past events never show because of the `last_ends_at` filter.
