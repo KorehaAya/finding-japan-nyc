@@ -4,6 +4,13 @@ Update this file at the end of every work session, so the next session (Aya, Cla
 
 **Last updated:** 2026-12-12 (night) · by Claude (M1 session 2 + PM chat)
 
+### S1 (PR #7, merged 2026-12-12)
+
+The app at `/` shares the Washi & Sumi theme with `/design-preview`. The MapLibre adapter in `lib/map/` styles Liberty, starts at NYC and moves to the device location or Midtown. Events come from the approved upcoming rows in Supabase. The category chips use `search_shops`. Free-text search still has no backend connection. The account sheet handles email magic links, session restoration and sign-out. The install manifest, [data credits](../app/about/page.tsx) and directions helper are in place. No backend changes.
+
+Build, lint and typecheck passed. Chrome checks covered 320–1366px layouts, location allowed and denied, map and data retries, event expiry, category selection, auth redirects and the preview. The live events query returned zero rows. [Phone screenshots](screenshots/app-s1/) show the real empty state and city view, a labeled event fixture and the sign-in form. Auth responses were simulated locally. Real email delivery and a physical phone pass remain untested.
+
+
 ### Live now
 - App (PR #7 branch, Vercel): https://finding-japan-nyc.vercel.app — Vercel ↔ GitHub linked; every PR gets a preview URL.
 - Data: **246 shops approved** (`approve_shop_candidates()` run 2026-12-12 with Aya's OK), 31 hours published, **10 events approved** (Aya: "all").
@@ -54,7 +61,6 @@ In progress: nothing.
 - Anonymous sign-in or email only (currently email only)
 - Claim verification method
 - Stamp naming in Japanese copy
-- Visual direction (after Figma hi-fi)
 - Motif art for the 10 categories (until then the seal is text only)
 
 ## Session notes

@@ -6,13 +6,15 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint app",
+    "lint": "eslint app components lib",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@fontsource/inter": "^5.2.0",
     "@fontsource/noto-serif-jp": "^5.2.0",
+    "@supabase/supabase-js": "^2.120.0",
     "@tabler/icons-react": "^3.34.0",
+    "maplibre-gl": "^6.22.0",
     "next": "^16.0.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"

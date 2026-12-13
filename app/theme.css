@@ -1,4 +1,5 @@
 @import "tailwindcss" source("./");
+@source "../components";
 
 /* The same semantic names drive CSS and Tailwind utilities. */
 @theme static {
@@ -70,7 +71,7 @@
   --weight-bold: 700;
 }
 
-[data-direction="A"] {
+:root, [data-direction="A"] {
   --paper: #fcf8ee;
   --card: #fffdf7;
   --accent: var(--color-seal);
