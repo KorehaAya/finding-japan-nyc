@@ -57,7 +57,7 @@ In progress: nothing.
 5. **Claude (next session), M1 gate:**
    a. `search-parse` once `OPENAI_API_KEY` is in Edge Function secrets (checked 2026-12-13: no custom secrets yet); then the 10-query tag test (needs ≥ 8/10).
    b. Gate check after Aya's review. Status 2026-12-13: 246 shops approved (floor of 30 met); known list 21/24 (open: Midoriya Park Slope location, coordinates for Kettl Matcha Sen Mon Ten and Fujisan); 205 shop rows and 56 hours undecided; chain branches still to check against brand store pages (Codex task).
-   c. Signed-in HTTP test of `collect-stamp`: needs a session. Easiest: Aya signs in on the deployed app and collects a stamp at a nearby approved shop; or she creates a test user and shares a session for a scripted test.
+   c. Signed-in HTTP test of `collect-stamp`: needs a session. Easiest: Aya signs in on the deployed app and collects a stamp at a nearby approved shop (the app shows the result; Claude checks the stamp row afterwards). Never share a login token or session in chat.
    d. Cleanup migration `drop_coords_fetched_at` (`alter table public.shops drop column coords_fetched_at;`, nothing references it). Needs Aya to click allow on Supabase's confirmation, so warn her first.
    e. Done 2026-12-13: `events.event_type`.
 6. **Aya:** PRs #3, #4, #5 merged. Add `https://finding-japan-nyc.vercel.app/**` and `https://*-ayaluo0626-9512s-projects.vercel.app/**` to Supabase Auth redirect URLs (Site URL → the vercel.app URL). OpenAI project + hard limit $50 / alert $30, key into Edge Function secrets.
