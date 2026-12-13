@@ -434,7 +434,6 @@ export type Database = {
           borough: string | null
           category: Database["public"]["Enums"]["shop_category"]
           claimed_by: string | null
-          coords_fetched_at: string | null
           created_at: string
           flag_count: number
           flag_reason: string | null
@@ -470,7 +469,6 @@ export type Database = {
           borough?: string | null
           category: Database["public"]["Enums"]["shop_category"]
           claimed_by?: string | null
-          coords_fetched_at?: string | null
           created_at?: string
           flag_count?: number
           flag_reason?: string | null
@@ -505,7 +503,6 @@ export type Database = {
           borough?: string | null
           category?: Database["public"]["Enums"]["shop_category"]
           claimed_by?: string | null
-          coords_fetched_at?: string | null
           created_at?: string
           flag_count?: number
           flag_reason?: string | null
@@ -741,6 +738,18 @@ export type Database = {
           p_user: string
         }
         Returns: Json
+      }
+      hit_rate_limit: {
+        Args: { p_bucket: string; p_key: string; p_limit: number; p_window_seconds: number }
+        Returns: boolean
+      }
+      search_parse_cache_get: {
+        Args: { p_q_norm: string }
+        Returns: Json
+      }
+      search_parse_cache_put: {
+        Args: { p_model: string; p_q_norm: string; p_result: Json }
+        Returns: undefined
       }
       search_shops: {
         Args: {

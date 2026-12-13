@@ -41,4 +41,5 @@ Tags will start matching once leads exist (official pages, visitor "Found it" re
 ## Not tested live
 
 - Timeout (5 s) and OpenAI 429 / spend-limit fallback: the code returns the keyword fallback without retrying (`reason: "timeout"` / `"ai_unavailable"`). Not forced live.
-- Rate limit (30/min): waits for the `search_parse_support` migration. Until then an in-memory limiter per function instance applies, and there is no result cache.
+- Rate limit (30/min): tested in the database on 2026-12-13 (30 calls allowed, the 31st refused; rolled back), not by firing 31 live AI calls.
+- Cache: live on 2026-12-13. "yuzu ponzu sauce" took 3.4 s from the AI; "Yuzu  Ponzu sauce" then came from the cache in 0.28 s with the same tags.

@@ -2,7 +2,7 @@
 
 Update this file at the end of every work session, so the next session (Aya, Claude or Codex) can start without re-reading the chat.
 
-**Last updated:** 2026-12-13 · by Claude (M1 session 4: search-parse, gate check)
+**Last updated:** 2026-12-13 (afternoon) · by Claude (pending migrations applied)
 
 ### Icons (PR #8, merged 2026-12-12)
 
@@ -48,7 +48,7 @@ Done:
 
 - **2026-12-13 M1 session 4 (branch `claude/m1-search-parse`, based on `claude/m1-event-types`):**
   - `search-parse` edge function v2 deployed (OpenAI `gpt-4.1-mini`, structured outputs; empty/nonsense skipped; 4.5 s budget → keyword fallback; no retry on 429/spend limit; 30/min per user or hashed IP; 30-day cache). Tag test **9/10** (round 1: 6/10), 0.8–1.5 s per query: `docs/search-parse-test.md`. `docs/API.md` documents it for the search bar.
-  - Migration `search_parse_support` (rate-limit table, parse cache) written but **not applied**: Supabase's confirmation prompt timed out. Until it is, the function uses an in-memory limiter and no cache.
+  - Migrations `search_parse_support` (rate-limit table, parse cache) and `drop_coords_fetched_at` applied 2026-12-13 afternoon with Aya present. Checked: 30 calls allowed and the 31st blocked (database test, rolled back); live cache hit 0.28 s vs 3.4 s for a fresh AI parse; the new RPCs are service_role only. Types updated.
   - Gate check below (5b). Signed-in stamp test not run: not signed in on the live app in Chrome.
 
 In progress: nothing.
@@ -60,7 +60,7 @@ In progress: nothing.
 3. Done 2026-12-10: Auth URL configuration: Site URL `http://localhost:3000`, redirect `http://localhost:3000/**`. **Add the Vercel URL to both once the site is deployed.**
 4. **Aya: rest of the review** (`docs/REVIEW.md`): 246 pre-approved shops and all 10 events are live. Still open: Midoriya Park Slope location, coordinates for Kettl Matcha Sen Mon Ten and Fujisan, flagged rows (Ippodo closed, Foula moved), 190 "possible" rows, 56 hours without a decision. Check the KINKA Shimekazari link (URL slug says matcha-101).
 5. **Claude (next session), M1 gate:**
-   a. Done 2026-12-13: `search-parse` live, tag test 9/10. **Apply migration `search_parse_support`** (file `supabase/pending/search_parse_support.sql`; after applying, move it to `supabase/migrations/<version>_search_parse_support.sql`); then test the rate limit (31 calls in a minute → `rate_limited`) and the cache (`source: "cache"`), regenerate types.
+   a. Done 2026-12-13: `search-parse` live, tag test 9/10, rate limit + cache live (migration `search_parse_support`).
    b. **Gate check 2026-12-13:**
       - Approved shops: **246** (floor 30: met).
       - Known list (`data/discovery/known_places.csv`): **21 / 24 approved**. Missing: Midoriya Park Slope (open data put it at 60 5th Ave in Manhattan; needs Brooklyn coordinates), Kettl Matcha Sen Mon Ten and Fujisan Japanese Market (not in open data; added by hand, need coordinates). All three are waiting in `ingest_queue` for Aya (`docs/REVIEW.md`).
@@ -68,10 +68,10 @@ In progress: nothing.
       - Chain branches vs. official store locators: not checked yet (Codex task, item 8).
       - Gate passes once the 3 known places are fixed and approved and the chain check finds no missing branch.
    c. Signed-in `collect-stamp` test. The app has no stamp screen yet, so it runs in Aya's Chrome with her own session (token never printed): Aya opens https://finding-japan-nyc.vercel.app in Chrome, taps the account button, enters her email, and opens the sign-in link from the email **in the same Chrome**. Then Claude calls `collect-stamp` from that page for an approved shop, checks the stamp row, and deletes the test stamp. Never share a login token or session in chat.
-   d. Cleanup migration `drop_coords_fetched_at` (`alter table public.shops drop column coords_fetched_at;`, nothing references it). Needs Aya to click allow on Supabase's confirmation, so warn her first.
+   d. Done 2026-12-13: `shops.coords_fetched_at` dropped.
    e. Done 2026-12-13: `events.event_type`.
    f. **Decide (PM chat):** item searches find 0 shops until item leads exist (`sightings` is empty). Option: let `search_shops` item mode also match shop names, why-go text and the parsed category, ranked below real leads.
-6. **Aya:** Done: PRs #3–#8 merged, Vercel redirect URLs added to Supabase Auth, OpenAI key in Edge Function secrets (expires 2027-03-12). Open: the review items in 4; sign in on the live app in Chrome for test 5c; be present to click allow for the two pending migrations (5a, 5d).
+6. **Aya:** Done: PRs #3–#8 merged, Vercel redirect URLs added to Supabase Auth, OpenAI key in Edge Function secrets (expires 2027-03-12). Open: the review items in 4; sign in on the live app in Chrome for test 5c; sign-in for 5c is still open.
 7. **Aya:** deadline.
 8. **Codex:** check chain branches against official store locators (MUJI, Daiso, Uniqlo, Kinokuniya, Sunrise Mart, BOOKOFF, Beard Papa's, Shiseido) and list missing branches; PRs #6, #7, #8 merged 2026-12-12. Next (after 5e): S2 event card + S3 shop page + adaptive event window (PRD F1), prompt in the PM chat.
 
