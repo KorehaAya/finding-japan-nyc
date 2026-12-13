@@ -57,9 +57,10 @@ In progress: nothing.
    b. Gate check after Aya's review: known list 24/24 approved; chain branches checked against brand store pages (Codex task); 30+ approved.
    c. Signed-in HTTP test of `collect-stamp` once the app has login (or with a test user Aya creates).
    d. Cleanup migration: drop `shops.coords_fetched_at`.
+   e. **Event types (do first):** add `events.event_type` (text, check against the 13 event keys in `docs/design/icon-taxonomy.md`, default `other`), classify the 10 live events, expose it in `docs/API.md` and regenerate types, so the app picks the right icon/sprite. Keep `events.icon` for now.
 6. **Aya:** PRs #3, #4, #5 merged. Add `https://finding-japan-nyc.vercel.app/**` and `https://*-ayaluo0626-9512s-projects.vercel.app/**` to Supabase Auth redirect URLs (Site URL → the vercel.app URL). OpenAI project + hard limit $50 / alert $30, key into Edge Function secrets.
 7. **Aya:** deadline.
-8. **Codex:** check chain branches against official store locators (MUJI, Daiso, Uniqlo, Kinokuniya, Sunrise Mart, BOOKOFF, Beard Papa's, Shiseido) and list missing branches; icon set running (`codex/icon-set`; Claude then maps new event types in the DB). Next: S2 event card + S3 shop page + adaptive event window (PRD F1).
+8. **Codex:** check chain branches against official store locators (MUJI, Daiso, Uniqlo, Kinokuniya, Sunrise Mart, BOOKOFF, Beard Papa's, Shiseido) and list missing branches; PRs #6, #7, #8 merged 2026-12-12. Next (after 5e): S2 event card + S3 shop page + adaptive event window (PRD F1), prompt in the PM chat.
 
 ## Blockers / open questions
 
