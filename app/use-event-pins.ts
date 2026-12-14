@@ -1,7 +1,8 @@
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { eventMarker } from "../components/event-pins";
-import { eventsInView, type MapEvent } from "../lib/events";
-import type { MapPosition, Point, Viewport } from "../lib/map";
+import { eventsInView, eventsNear, type MapEvent } from "../lib/events";
+import type { Camera, MapPosition, Point, Viewport } from "../lib/map";
+import { distanceMeters } from "../lib/visit";
 import {
   eventGroups, inPinArea, separationCamera, sessionOrder, type EventGroup, type PinArea,
 } from "../lib/map/event-groups";
@@ -23,8 +24,37 @@ export function usePinArea() {
   return [area, overlay] as const;
 }
 
-export function useEventPins({ events, view, area, now, unavailable, pick, zoomTo }: {
+function useEventCamera(focus: ReturnType<typeof eventsNear> | undefined, origin: Point | undefined,
+  view: Viewport | undefined, area: PinArea) {
+  const points: Point[] = focus?.events.length ? [...focus.events] : [];
+  // Include the visitor locally. A distant visitor could otherwise shrink NYC to a dot.
+  if (points.length && origin && !focus?.fallback) points.push(origin);
+  const lat = points.map(p => p.lat), lng = points.map(p => p.lng);
+  const south = Math.min(...lat), north = Math.max(...lat), west = Math.min(...lng), east = Math.max(...lng);
+  const width = view?.width, height = view?.height;
+  const { top, bottom } = area;
+  // Depend on bounds, not the viewport object reported every animation frame.
+  return useMemo<Camera | null>(() => {
+    if (!width || !height || !Number.isFinite(south) || !Number.isFinite(bottom)) return null;
+    const sidebar = width >= 940 && height > 600;
+    const side = Math.max(56, width * .18);
+    const compact = bottom - top < 180;
+    return {
+      bounds: [{ lat: south - .00005, lng: west - .00005 }, { lat: north + .00005, lng: east + .00005 }],
+      maxZoom: 15.7, pitch: sidebar ? 0 : 50,
+      // Leave room for the reminder, group pills, date chips and attribution.
+      padding: {
+        top: Math.min(top + (compact ? 0 : 26), height * .60),
+        bottom: Math.min(height - bottom + (compact ? 18 : 50), height * .38),
+        left: sidebar ? 516 : side, right: sidebar ? 56 : side,
+      },
+    };
+  }, [south, north, west, east, width, height, top, bottom]);
+}
+
+export function useEventPins({ events, origin, view, area, now, unavailable, pick, zoomTo }: {
   events: MapEvent[];
+  origin?: Point;
   view?: Viewport;
   area: PinArea;
   now: number;
@@ -33,7 +63,10 @@ export function useEventPins({ events, view, area, now, unavailable, pick, zoomT
   zoomTo: (from: MapPosition, to: MapPosition) => void;
 }) {
   const [selection, setSelection] = useState<Selection>();
-  const visible = eventsInView(events.filter(event => {
+  const focus = useMemo(() => origin && eventsNear(events, now, event => distanceMeters(origin, event)),
+    [events, now, origin]);
+  const camera = useEventCamera(focus, origin, view, area);
+  const visible = focus?.events ?? eventsInView(events.filter(event => {
     if (unavailable) return true; // Keep List usable without WebGL.
     const point = view?.visible.get(event.id);
     return view && point && inPinArea(point, view.width, area);
@@ -75,5 +108,5 @@ export function useEventPins({ events, view, area, now, unavailable, pick, zoomT
     return pins;
   }
 
-  return { active, clear, close, markers, visible };
+  return { active, clear, close, markers, visible, camera, nearest: focus?.fallback };
 }

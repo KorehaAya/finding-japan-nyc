@@ -1,8 +1,8 @@
 // node --experimental-strip-types --test tests/discovery.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { day, eventsInView, sessionsFor, upcoming, widened } from "../lib/events.ts";
-import { daysOld, hoursFor, hoursStale, hoursToday, traditionPosition, webUrl } from "../lib/visit.ts";
+import { day, eventsInView, eventsNear, sessionsFor, upcoming, widened } from "../lib/events.ts";
+import { daysOld, distanceMeters, hoursFor, hoursStale, hoursToday, traditionPosition, webUrl } from "../lib/visit.ts";
 
 const now = Date.parse("2026-03-08T07:00:00Z");
 const at = days => new Date(now + days * day).toISOString();
@@ -54,6 +54,41 @@ test("widened types stop at three pins and keep representation in a busy viewpor
   const results = eventsInView(upcoming([...busy, ...rare], now), now);
   assert.equal(results.length, 20);
   assert.equal(results.at(-1).id, "festival32");
+});
+
+test("Midtown includes Japan Society even when a sooner exhibition is across town", () => {
+  const origin = { lat: 40.7536, lng: -73.9832 };
+  const events = upcoming([
+    { ...series("exhibition", 3), lat: 40.719988, lng: -74.007939 },
+    { ...series("exhibition", 25), lat: 40.752446, lng: -73.968313 },
+  ], now);
+  const local = eventsNear(events, now, event => distanceMeters(event, origin));
+  assert.equal(local.fallback, false);
+  assert.deepEqual(local.events.map(e => e.id), ["exhibition25"]);
+});
+
+test("the 3 km boundary is inclusive and local events keep the per-type time windows", () => {
+  const events = upcoming([
+    { ...series("market", 1), meters: 3001 }, { ...series("market", 90), meters: 3000 },
+    { ...series("class", 7), meters: 2500 }, { ...series("class", 8), meters: 100 },
+  ], now);
+  const local = eventsNear(events, now, e => e.meters);
+  assert.equal(local.fallback, false);
+  assert.deepEqual(local.events.map(e => e.id), ["class7", "market90"]);
+});
+
+test("outside the radius, frame the three closest eligible events in session order or show a true empty state", () => {
+  const events = upcoming([
+    { ...series("market", 1), meters: 14000 }, { ...series("class", 3), meters: 6500 },
+    { ...series("workshop", 2), meters: 7000 }, { ...series("festival", 42), meters: 3001 },
+    { ...series("exhibition", 91), meters: 100 }, { ...series("tea", -1), meters: 20 },
+    { ...series("tea", 5), meters: 10, status: "pending" },
+  ], now);
+  const fallback = eventsNear(events, now, e => e.meters);
+  assert.equal(fallback.fallback, true);
+  assert.deepEqual(fallback.events.map(e => e.id), ["workshop2", "class3", "festival42"]);
+  assert.deepEqual(eventsNear(events.slice(-1), now, e => e.meters), { events: [], fallback: false });
+  assert.deepEqual(eventsNear([], now, () => 0), { events: [], fallback: false });
 });
 
 test("NYC hours distinguish closed, unknown, split and overnight shifts", () => {
