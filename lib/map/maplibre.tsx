@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Map as GLMap, Marker, setWorkerUrl } from "maplibre-gl";
+import { Map as GLMap, Marker, MercatorCoordinate, setWorkerUrl } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { Camera, MapMarker, MapViewProps, Viewport } from ".";
 import { washiStyle } from "./style";
@@ -10,27 +10,34 @@ const styleUrl = process.env.NEXT_PUBLIC_MAP_STYLE_URL || "https://tiles.openfre
 setWorkerUrl(new URL("maplibre-gl/dist/maplibre-gl-worker.mjs", import.meta.url).href);
 
 function move(map: GLMap, camera: Camera, duration: number) {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) duration = 0;
   if ("bounds" in camera) {
     map.fitBounds(camera.bounds, { padding: 28, pitch: 0, bearing: 0, linear: true, duration });
   } else {
-    map.easeTo({ bearing: 0, ...camera, duration });
+    const { fly, ...position } = camera;
+    if (!duration) map.jumpTo(position);
+    else if (fly) map.flyTo({ ...position, duration });
+    else map.easeTo({ ...position, duration });
   }
 }
 
 function Pin({ map, marker }: { map: GLMap; marker: MapMarker }) {
-  const [element] = useState(() => {
+  const [{ element, pin }] = useState(() => {
     const node = document.createElement("div");
     node.style.display = "grid";
-    // Only the target within a marker should catch taps. Multiple markers
-    // can share the same coordinate, with their buttons spread out around it.
+    // Only interactive buttons should catch taps over the map.
     node.style.pointerEvents = "none";
-    return node;
+    return { element: node, pin: new Marker({ element: node }) };
   });
   const { lat, lng } = marker;
+  // Moving a group's centre must not detach its button or lose keyboard focus.
   useEffect(() => {
-    const pin = new Marker({ element }).setLngLat({ lat, lng }).addTo(map);
+    pin.setLngLat({ lat, lng });
+  }, [pin, lat, lng]);
+  useEffect(() => {
+    pin.addTo(map);
     return () => { pin.remove(); };
-  }, [element, map, lat, lng]);
+  }, [map, pin]);
   return createPortal(marker.content, element);
 }
 
@@ -99,13 +106,33 @@ export default function MapLibreView({
           visible.set(point.id, { x, y });
         }
       }
-      onVisibleChange({ width: clientWidth, height: clientHeight, visible });
+      const center = view.getCenter(), zoom = view.getZoom();
+      const origin = MercatorCoordinate.fromLngLat(center);
+      onVisibleChange({
+        width: clientWidth, height: clientHeight, visible,
+        position: { center, zoom, pitch: view.getPitch(), bearing: view.getBearing() },
+        maxZoom: view.getMaxZoom(),
+        pointAt: ({ x, y }) => view.unproject([x, y]),
+        projectAt(point, target, targetZoom) {
+          // Scale ground coordinates before applying perspective. Multiplying
+          // screen distances alone would misjudge pins near the horizon.
+          const p = MercatorCoordinate.fromLngLat(point);
+          const t = MercatorCoordinate.fromLngLat(target);
+          const scale = 2 ** (targetZoom - zoom);
+          const projected = new MercatorCoordinate(
+            origin.x + (p.x - t.x) * scale, origin.y + (p.y - t.y) * scale,
+          );
+          return view.project(projected.toLngLat());
+        },
+      });
     }
     const update = () => report(map);
     update();
+    map.on("move", update);
     map.on("moveend", update);
     map.on("resize", update);
     return () => {
+      map.off("move", update);
       map.off("moveend", update);
       map.off("resize", update);
     };

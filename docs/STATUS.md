@@ -2,7 +2,13 @@
 
 Update this file at the end of every work session, so the next session (Aya, Claude or Codex) can start without re-reading the chat.
 
-**Last updated:** 2026-12-13 · by Claude (pending migrations applied) and Codex (S8 and private book)
+**Last updated:** 2026-12-13 · by Claude (pending migrations applied) and Codex (F1 grouped event pins)
+
+### F1 grouped event pins · Codex · 2026-12-13
+
+`codex/pin-groups` replaces event offsets and leader lines with centred icon pills. Pan or zoom to regroup. Tap a pill to separate venues within two zoom levels or open its chronological list. Each row opens the S2 card. Back returns to the list. See [Pin groups in Figma](https://www.figma.com/design/8a2aWrNpgXrmc2RlBwUNf1/UX---FinalProject-WireFrame?node-id=100-870) and [East Village screenshots](screenshots/pin-groups/). The reference route `/design-preview/pins` lives on `codex/hifi-pin-groups`. No Supabase changes.
+
+Build, lint, typecheck, icon checks and all 18 tests passed, including [seven grouping tests](../tests/pin-groups.test.mjs). Chrome checks covered 320–1280 px, panning, zoom, keyboard focus, reduced motion and S2 navigation. The 402 × 874 screenshots use live listings with simulated East Village coordinates. Separate sample data covered an 11-event widened group. A physical phone check remains open.
 
 ### S8 and goshuin book · Codex · 2026-12-13
 
