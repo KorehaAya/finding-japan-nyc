@@ -80,6 +80,7 @@ function Home({ prime }: { prime: boolean }) {
   const [area, observeOverlay] = usePinArea();
   const pins = useEventPins({
     events: Array.isArray(events) && !browseShops && !searching ? events : [], view, area, now,
+    origin: details || browseShops || searching ? undefined : location.origin,
     unavailable: mapStatus === "error", pick, zoomTo: location.zoomTo,
   });
   const active = pins.active && (!details || (event && pins.active.events.includes(event))) ? pins.active : null;
@@ -104,6 +105,7 @@ function Home({ prime }: { prime: boolean }) {
     markers.unshift({ ...location.position, id: "you", content: <span className="position-dot" role="img" aria-label="Your location" /> });
   }
   const citywide = location.camera && "bounds" in location.camera;
+  const exploring = !browseShops && !citywide && !location.origin;
   const failed = shopId ? shop.value === "error" : nearbyId ? events === "error" || shops.value === "error"
     : eventId ? events === "error" : candidates === "error";
   const loading = shopId ? shop.value === undefined : eventId ? !events : !candidates || (!!nearbyId && !events);
@@ -142,10 +144,11 @@ function Home({ prime }: { prime: boolean }) {
       <Image src={garden} alt="" width={56} height={56} unoptimized />
       <div>
         <strong>{nearbyId ? "No nearby shops in view" : category ? `No ${category.toLowerCase()} places in view`
-          : citywide ? "No events in NYC in the next 3 months" : "No events nearby in the next 3 months"}</strong>
+          : citywide ? "No events in NYC in the next 3 months" : exploring ? "No events in this view"
+          : "No events nearby in the next 3 months"}</strong>
         {nearbyId ? <button onClick={back}>Back to event <IconArrowRight /></button>
-          : <button onClick={() => { setList(false); if (citywide) location.nearby(); else location.showCity(); }}>
-            {citywide ? "Back to nearby" : "Show all NYC"} <IconArrowRight />
+          : <button onClick={() => { setList(false); if (citywide || exploring) location.nearby(); else location.showCity(); }}>
+            {citywide || exploring ? "Back to nearby" : "Show all NYC"} <IconArrowRight />
           </button>}
       </div>
     </div>;
@@ -177,14 +180,14 @@ function Home({ prime }: { prime: boolean }) {
 
   return <main className="home-screen" onKeyDown={e => { if (e.key === "Escape") close(); }}>
     <section className="map-region" aria-label="Discover places">
-      <MapView key={attempt} initialCamera={city} camera={active?.camera ?? camera ?? search.camera ?? location.camera}
+      <MapView key={attempt} initialCamera={city} camera={active?.camera ?? camera ?? search.camera ?? pins.camera ?? location.camera}
         candidates={Array.isArray(candidates) ? candidates : empty} markers={markers}
         layers={{ buildings: true }} onStatus={setMapStatus} onVisibleChange={setView}
         onUserMove={() => { pins.clear(); location.pan(); }} />
       <header>
         <div className="area-name">
           {details || nearbyId || searching ? <button className="go-back" aria-label="Back" onClick={close}><IconArrowLeft /></button> : <IconMapPinFilled />}
-          <div>{camera || location.area === "New York City" ? "NYC" : location.area}
+          <div>{camera || location.area === "New York City" ? "NYC" : pins.nearest ? "Nearest events" : location.area}
             <time className="today">{visitDate.format(now)}</time>
           </div>
         </div>

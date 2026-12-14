@@ -43,7 +43,8 @@ export function useLocation(prime: boolean) {
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => finish({ lat: coords.latitude, lng: coords.longitude }),
       () => finish(),
-      { enableHighAccuracy: false, maximumAge: 60000, timeout: 2200 },
+      // A deliberate recenter must not reuse a reading from before the visitor moved.
+      { enableHighAccuracy: false, maximumAge: manual ? 0 : 60000, timeout: 2200 },
     );
   }, []);
 
@@ -102,6 +103,8 @@ export function useLocation(prime: boolean) {
 
   return {
     camera, area, position, message, locating, setPosition,
+    // Only the initial view and an explicit return to the visitor should auto-fit.
+    origin: camera && "center" in camera && !camera.fly ? position ?? camera.center : undefined,
     dismiss: () => setMessage(""),
     locate: () => { setPrevious(undefined); setLocating(true); setMessage(""); locate(); },
     zoomTo: (from: MapPosition, to: MapPosition) => {

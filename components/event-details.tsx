@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { IconChevronDown, IconExternalLink } from "@tabler/icons-react";
+import { mapsSearchUrl } from "../lib/directions";
 import type { MapEvent } from "../lib/events";
 import type { Point } from "../lib/map";
 import { daysOld, distanceText, schedule, webUrl } from "../lib/visit";
@@ -54,6 +55,9 @@ export function EventDetails({ event, now, position, openShop }: {
             : <strong>{venue}</strong>}
           {distance && <span> · {distance}</span>}
           {event.venue_name && event.address && <small>{event.address}</small>}
+          <a className="maps-link" href={mapsSearchUrl(event)} target="_blank" rel="noreferrer">
+            View on Google Maps <IconExternalLink />
+          </a>
         </div>
       </div>
     </div>

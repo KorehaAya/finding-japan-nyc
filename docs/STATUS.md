@@ -2,7 +2,15 @@
 
 Update this file at the end of every work session, so the next session (Aya, Claude or Codex) can start without re-reading the chat.
 
-**Last updated:** 2026-12-13 (night) · by Claude (likely places, PR #14) and Codex (F3, F4, F14, PR #15)
+**Last updated:** 2026-12-14 · by Codex (walkthrough fixes for F1, F2, F5 and F14)
+
+### Walkthrough fixes · Codex · 2026-12-14
+
+`codex/qa-fixes-1` addresses the [frontend walkthrough findings](testing/qa-20261213-claude.md). Home checks upcoming events within 3 km of the visitor or the Midtown fallback. If none qualify, it frames up to three closest events within 90 days. Manual pan and zoom still use the viewport. Tapping Use my location requests a fresh reading.
+
+Shop and event sheets link to Google Maps by place name and address. Go uses the same destination, falling back to coordinates without an address. Missing hours link to Google Maps and to the official site when available. Both sample seals now show March 27, 2026.
+
+Build, lint, typecheck, icon checks and all 31 tests passed. Chrome checks covered 320–1280 px, the QA coordinates, a location outside the radius, recentering, denied location, empty results, grouped pins and the generated Maps URLs. The [402 × 874 comparisons](screenshots/qa-fixes-1/) use public listings and simulated locations. Opening the native Maps app on a physical phone remains unverified. No Supabase changes.
 
 ### First use and search · Codex · 2026-12-13
 

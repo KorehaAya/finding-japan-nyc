@@ -21,7 +21,7 @@ function move(map: GLMap, camera: Camera, duration: number) {
       if (top + bottom >= clientHeight || left + right >= clientWidth) return;
     }
     map.fitBounds(camera.bounds, { padding: camera.padding ?? 28, maxZoom: camera.maxZoom ?? map.getMaxZoom(),
-      pitch: 0, bearing: 0, linear: true, duration });
+      pitch: camera.pitch ?? 0, bearing: 0, linear: true, duration });
   } else {
     const { fly, ...position } = camera;
     if (!duration) map.jumpTo(position);

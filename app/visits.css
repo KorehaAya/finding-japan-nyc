@@ -68,6 +68,8 @@
     & > * + * { margin-top: var(--gap); }
     & :is(a, button) { color: var(--secondary); font-weight: 600; }
     & a { display: inline-flex; align-items: center; gap: var(--spacing); }
+    & a.maps-link { display: flex; width: fit-content; min-height: var(--safe); font-size: var(--text-chip); }
+    & a.maps-link svg { width: 15px; height: 15px; }
     & a:hover, & .venue-link:hover { text-decoration: underline; }
     & small { display: block; font-size: var(--text-chip); color: var(--muted); font-weight: 500; }
     & p { color: var(--ink); }
@@ -151,9 +153,10 @@
   & .hours a { text-decoration: underline; text-underline-offset: 2px; }
   & .hours-row { display: flex; justify-content: space-between; padding: 4px 0; border-top: 1px solid var(--soft); }
   & .hours details p { margin-block: var(--compact); font-size: var(--text-chip); }
-  & .hours.missing { min-height: var(--safe); }
+  & .hours.missing { min-height: var(--safe); font-size: var(--text-chip); }
+  & .hours.missing a { min-height: var(--safe); }
   & .visit-body .warning { color: var(--aged); font-size: var(--text-chip); }
-  & .shop-links { margin-top: 0; gap: var(--grid); }
+  & .shop-links { margin-top: 0; flex-wrap: wrap; gap: 0 var(--grid); }
   & .shop-links a { gap: var(--xs); min-height: var(--safe); }
   & .shop-links:empty { display: none; }
   & .shop-reasons ul { display: flex; flex-wrap: wrap; gap: var(--xs); }

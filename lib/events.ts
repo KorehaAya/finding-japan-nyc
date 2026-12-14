@@ -46,7 +46,24 @@ export function upcoming(series: EventSeries[], now: number): MapEvent[] {
   }).sort((a, b) => Date.parse(a.next.starts_at) - Date.parse(b.next.starts_at));
 }
 
-// Input is chronological and already restricted to this viewport. Give each type
+const horizonDays = 90;
+const windows = [7, 30, horizonDays];
+
+// Use the full set of approved, upcoming sessions before applying screen limits.
+// A busy type elsewhere in NYC must not hide a later event close to the visitor.
+export function eventsNear(events: MapEvent[], now: number, metersAway: (event: MapEvent) => number) {
+  const horizon = now + horizonDays * day;
+  const eligible = events.filter(event => Date.parse(event.next.starts_at) <= horizon)
+    .map(event => ({ event, meters: metersAway(event) }));
+  const nearby = eligible.filter(item => item.meters <= 3000);
+  const fallback = !nearby.length && eligible.length > 0;
+  const selected = fallback ? eligible.sort((a, b) => a.meters - b.meters).slice(0, 3) : nearby;
+  // Restore chronological order before choosing each type's window.
+  const ids = new Set(selected.map(item => item.event.id));
+  return { events: eventsInView(events.filter(event => ids.has(event.id)), now), fallback };
+}
+
+// Input is chronological and already restricted to this area. Give each type
 // its earliest pin before filling spare slots so busy types can't crowd out rare ones.
 export function eventsInView(events: MapEvent[], now: number) {
   const groups = new Map<EventType, MapEvent[]>();
@@ -58,7 +75,7 @@ export function eventsInView(events: MapEvent[], now: number) {
   const first: MapEvent[] = [];
   const rest: MapEvent[] = [];
   for (const group of groups.values()) {
-    const days = [7, 30, 90].find(n => Date.parse(group[0].next.starts_at) <= now + n * day);
+    const days = windows.find(n => Date.parse(group[0].next.starts_at) <= now + n * day);
     if (!days) continue;
     const within = group.filter(event => Date.parse(event.next.starts_at) <= now + days * day);
     first.push(within[0]);

@@ -68,7 +68,7 @@ export function VisitActions({ place, account, nearby, findItem, far }: {
   const remember = !event && findItem ? () => rememberFindIntent(place.id, findItem) : undefined;
   return <div className="visit-actions">
     <a className="go-action" target="_blank" rel="noopener noreferrer" onClick={remember}
-      title="Get directions in Google Maps" href={directionsUrl(place.lat, place.lng)}>
+      title="Get directions in Google Maps" href={directionsUrl(place)}>
       <DirectionsIcon size={20} />Go
     </a>
     <SaveButton key={`${place.id}:${account.userId}`} account={account} onSave={remember}
