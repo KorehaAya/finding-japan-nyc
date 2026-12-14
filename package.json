@@ -9,6 +9,7 @@
     "icons": "node scripts/icons/build.mjs",
     "icons:check": "node scripts/icons/build.mjs --check",
     "lint": "eslint app components lib scripts/icons",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

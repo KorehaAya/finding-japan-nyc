@@ -3,7 +3,7 @@ import { fetchEvents, fetchShop, fetchShops, type Category } from "../lib/discov
 import { sessionEnd, upcoming } from "../lib/events";
 
 // Key the result by the request, so a late response can't replace another sheet.
-function useQuery<T>(load: (signal: AbortSignal) => Promise<T>) {
+export function useQuery<T>(load: (signal: AbortSignal) => Promise<T>) {
   const [result, setResult] = useState<{ load: typeof load; value: T | "error" }>();
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
@@ -31,7 +31,7 @@ function useQuery<T>(load: (signal: AbortSignal) => Promise<T>) {
   }, [load, attempt]);
   return {
     value: result?.load === load ? result.value : undefined,
-    retry: () => { setResult(undefined); setAttempt(n => n + 1); },
+    retry: useCallback(() => { setResult(undefined); setAttempt(n => n + 1); }, []),
   };
 }
 

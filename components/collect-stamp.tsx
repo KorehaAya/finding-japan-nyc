@@ -162,7 +162,10 @@ export function CollectStamp({ shop, owner, signIn }: {
     setState("checking");
     const result = await collectStamp(owner, shop.id, controller.signal);
     if (controller.signal.aborted) return;
-    if (result.ok) storeStamp(owner, result.stamp);
+    if (result.ok) {
+      storeStamp(owner, result.stamp);
+      window.dispatchEvent(new Event("stamp-collected"));
+    }
     else if (result.error === "not_signed_in") return renew();
     setState(result);
   }

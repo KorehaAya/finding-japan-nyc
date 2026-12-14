@@ -19,7 +19,7 @@ export function useVisitCamera(point: Point | null | undefined, nearby: boolean)
   }, [lat, lng, nearby]);
 }
 
-export function useLocation() {
+export function useLocation(prime: boolean) {
   const [position, setPosition] = useState<Point>();
   const [area, setArea] = useState("New York City");
   const [camera, setCamera] = useState<Camera | null>(null);
@@ -28,17 +28,18 @@ export function useLocation() {
   const [message, setMessage] = useState("");
   const request = useRef(0);
 
-  const locate = useCallback((manual = true) => {
+  const locate = useCallback((manual = true, recenter = true) => {
     const id = ++request.current;
     function finish(point?: Point) {
       if (id !== request.current) return;
       setLocating(false);
       setPosition(point);
+      if (!recenter) return;
       setCamera(local(point ?? midtown));
       setArea(point ? "Near you" : "Midtown");
       setMessage(manual && !point ? "Enable location in your browser to center the map on you." : "");
     }
-    if (!navigator.geolocation) return finish();
+    if (!navigator.geolocation || document.hidden) return finish();
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => finish({ lat: coords.latitude, lng: coords.longitude }),
       () => finish(),
@@ -47,10 +48,48 @@ export function useLocation() {
   }, []);
 
   useEffect(() => {
-    locate(false);
-    const invalidate = () => { request.current++; };
+    let permission: PermissionStatus | undefined;
+    let stopped = false;
+    function refresh() {
+      if (document.hidden) return;
+      if (permission?.state === "granted") locate(false, false);
+      else setPosition(undefined);
+    }
+    function changed() {
+      if (permission?.state !== "granted") {
+        request.current++;
+        setLocating(false);
+        setPosition(undefined);
+      }
+    }
+    // Only a deliberate tap may trigger a permission prompt. No watcher runs
+    // in the background, and returning to the tab never moves the camera.
+    async function start() {
+      const initial = request.current;
+      if (prime) locate(true);
+      try { permission = await navigator.permissions.query({ name: "geolocation" }); }
+      catch { /* Older browsers can still use the explicit location button. */ }
+      if (stopped) return;
+      if (permission) {
+        permission.addEventListener("change", changed);
+        document.addEventListener("visibilitychange", refresh);
+      }
+      if (prime || request.current !== initial) return;
+      if (permission?.state === "granted" && !document.hidden) locate(false);
+      else {
+        setCamera(local(midtown));
+        setArea("Midtown");
+      }
+    }
+    void start();
+    function invalidate() {
+      stopped = true;
+      request.current++;
+      permission?.removeEventListener("change", changed);
+      document.removeEventListener("visibilitychange", refresh);
+    }
     return invalidate;
-  }, [locate]);
+  }, [locate, prime]);
 
   function move(area: string, camera: Camera | null) {
     request.current++;
@@ -62,7 +101,7 @@ export function useLocation() {
   }
 
   return {
-    camera, area, position, message, locating,
+    camera, area, position, message, locating, setPosition,
     dismiss: () => setMessage(""),
     locate: () => { setPrevious(undefined); setLocating(true); setMessage(""); locate(); },
     zoomTo: (from: MapPosition, to: MapPosition) => {

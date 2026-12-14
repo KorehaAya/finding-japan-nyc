@@ -12,7 +12,16 @@ setWorkerUrl(new URL("maplibre-gl/dist/maplibre-gl-worker.mjs", import.meta.url)
 function move(map: GLMap, camera: Camera, duration: number) {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) duration = 0;
   if ("bounds" in camera) {
-    map.fitBounds(camera.bounds, { padding: 28, pitch: 0, bearing: 0, linear: true, duration });
+    // A newly rendered results sheet can resize the canvas before its observer fires.
+    if (camera.padding) {
+      map.resize();
+      const { top, bottom, left, right } = camera.padding;
+      const { clientHeight, clientWidth } = map.getContainer();
+      // Ignore a stale frame while the view reports its new size.
+      if (top + bottom >= clientHeight || left + right >= clientWidth) return;
+    }
+    map.fitBounds(camera.bounds, { padding: camera.padding ?? 28, maxZoom: camera.maxZoom ?? map.getMaxZoom(),
+      pitch: 0, bearing: 0, linear: true, duration });
   } else {
     const { fly, ...position } = camera;
     if (!duration) map.jumpTo(position);

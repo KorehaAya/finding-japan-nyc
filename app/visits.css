@@ -1,6 +1,21 @@
 .map-region {
   & .go-back svg { color: var(--secondary); width: 20px; height: 20px; }
   & .map-credit:only-child { max-width: none; }
+  & .shop-focus {
+    display: grid; grid-template-rows: 44px max-content; justify-items: center; gap: 6px;
+    height: 44px;
+    position: relative; top: -20px;
+    font: 700 var(--text-chip)/1.35 var(--font-sans);
+    & span, & b { border-radius: var(--radius-pill); box-shadow: var(--floating); }
+    & span {
+      width: 44px; height: 44px; display: grid; place-items: center;
+      color: var(--card); background: var(--ink); border: 2px solid var(--card);
+    }
+    & b {
+      background: var(--card); padding: 4px 12px; max-width: 215px;
+      overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+    }
+  }
   & .shop-pin {
     position: relative;
     width: var(--safe);
@@ -180,7 +195,13 @@
     padding-top: var(--compact);
     border-top: 1px solid var(--stroke);
     &:has(.nearby-action) { grid-template-columns: 1fr 1.16fr 1.8fr; }
-    &:has(.collect-action) { grid-template-columns: 1fr 1.12fr 1.84fr; }
+    &:has(.collect-action) {
+      gap: 12px;
+      padding-top: 12px;
+      & a, & button { min-height: 44px; border-radius: var(--curve); }
+      & .save-action[aria-pressed=true] { background: var(--secondary); color: var(--card); }
+      & .stamp-distance { color: var(--muted); font-size: var(--text-chip); }
+    }
     & a, & button {
       display: flex;
       align-items: center;
@@ -194,9 +215,11 @@
       border: 1px solid var(--stroke);
       background: var(--card);
     }
-    & .go-action { background: var(--accent); color: var(--on-accent); border-color: transparent; }
+    &:has(.nearby-action) .go-action, & .collect-action {
+      background: var(--accent); color: var(--on-accent); border-color: transparent;
+    }
     & .nearby-action { font-size: var(--text-control); }
-    & .collect-action { font-size: var(--text-control); color: var(--accent); border-color: currentColor; }
+    & button.collect-action { grid-column: 1 / -1; font-size: var(--text-entry); min-height: 54px; }
     & p { grid-column: 1 / -1; color: var(--accent); }
   }
 }
@@ -205,6 +228,8 @@
   & > button { justify-self: start; color: var(--secondary); }
 }
 @media (max-height: 600px) {
+  .map-region .shop-focus b { display: none; }
+  .map-region .shop-focus { top: 0; }
   .home-sheet:has(> .visit-sheet) { padding-block: var(--xs); }
   .home-sheet .visit-sheet h1 { font-size: var(--text-entry); max-height: 3.3em; }
   .home-sheet .visit-sheet .visit-actions { padding-top: 4px; }
