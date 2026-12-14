@@ -2,6 +2,19 @@
 
 Dates come once the submission deadline is set. Estimates assume Aya works most days; "session" = one Claude usage window.
 
+## Progress (2026-12-14)
+
+| Milestone | State | Still open |
+|---|---|---|
+| M0 Setup | Done | — |
+| M1 Backend core | Built; gate not closed | Search follow-up (related categories as a weaker hint, no stray year tags; prompt in `docs/testing/qa-20261213-claude.md`). 3 known places need coordinates (Aya). Chain-branch check (Codex). Signed-in stamp on the live app (Aya). |
+| M2 Frontend core | Done | Check on a physical phone with a real sign-in |
+| Hi-fi (parallel) | Done | — |
+| M3 Alpha | Not started | Dot runs `docs/testing/TEST-KIT.md`; Claude's expert walkthrough is done |
+| M4 Should | Events pipeline done (moved earlier) | Find card, shop claim + inbox, compare |
+| M5 Beta | Later | Real testers, demo video |
+| M6 Submit | Deliverables ready (3 PDFs) | Aya's own write-up text; testing results after beta |
+
 ## Now: class project (v0.1 beta), until the submission deadline
 
 | Milestone | What | Who | Estimate | Done when |

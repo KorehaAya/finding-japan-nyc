@@ -2,7 +2,7 @@
 
 Update this file at the end of every work session, so the next session (Aya, Claude or Codex) can start without re-reading the chat.
 
-**Last updated:** 2026-12-14 · by Codex (walkthrough fixes for F1, F2, F5 and F14)
+**Last updated:** 2026-12-14 · by Claude (final class deliverables assembled; roadmap progress)
 
 ### Walkthrough fixes · Codex · 2026-12-14
 
@@ -62,7 +62,7 @@ Build, lint and typecheck passed. Chrome checks covered 320–1366px layouts, lo
 
 ## Where things stand
 
-Phase: **M1 Backend core — in progress** (see `docs/ROADMAP.md`). M0 key setup still open (Aya, in parallel).
+Phase: **M2 done, M3 alpha next** (see the progress table in `docs/ROADMAP.md`). M1 is built; its gate waits on the search follow-up, 3 known-place coordinates, the chain check and a signed-in stamp. Class deliverables (3 PDFs, built by `/home/claude/final/build.py` in the Claude session) were assembled 2026-12-14; Aya is rewriting the write-up in her own words.
 
 Done:
 - PRD v1, PLAN, DECISIONS, ROADMAP, repo rules (`AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`)
