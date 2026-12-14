@@ -109,7 +109,7 @@ export function ShopPage({ shop, onBack }: { shop: Shop; onBack?: () => void }) 
       {expanded && <div className="expanded-note">Today’s hours and events are samples. Check with the shop before making a special trip.</div>}
       <div className="actions">
         <a className="action primary" target="_blank" rel="noopener noreferrer"
-          href={directionsUrl(shop.lat, shop.lng)}
+          href={directionsUrl(shop)}
           title={`Google Maps directions to ${shop.name} (sample location)`}>
           <IconLocationFilled aria-hidden="true" />Go
         </a>

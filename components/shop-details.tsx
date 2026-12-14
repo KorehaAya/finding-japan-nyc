@@ -1,4 +1,5 @@
-import { IconChevronDown, IconChevronRight, IconRosetteDiscountCheckFilled } from "@tabler/icons-react";
+import { IconChevronDown, IconChevronRight, IconExternalLink, IconRosetteDiscountCheckFilled } from "@tabler/icons-react";
+import { mapsSearchUrl } from "../lib/directions";
 import type { Shop } from "../lib/discovery";
 import type { MapEvent } from "../lib/events";
 import type { Point } from "../lib/map";
@@ -14,8 +15,9 @@ function Hours({ shop, now, website }: { shop: Shop; now: number; website: strin
   const stale = hoursStale(hours_checked_at, now);
   const link = source && <a href={source} target="_blank" rel="noreferrer">Official site</a>;
 
-  if (!hours_text && !weekly.length) return <div className="hours missing">
-    <HoursIcon size={18} /> Hours not listed{link && <> · {link}</>}
+  if (!hours_text?.trim() && !weekly.length) return <div className="hours missing">
+    <HoursIcon size={18} />
+    <span>Hours not listed{link && <> · {link}</>} · <a href={mapsSearchUrl(shop)} target="_blank" rel="noreferrer">Google Maps</a></span>
   </div>;
 
   return <div className="hours">
@@ -60,6 +62,9 @@ export function ShopDetails({ shop, now, position, events, openEvent, retryEvent
     {shop.flag_count >= 2 && /closed/i.test(shop.flag_reason ?? "") &&
       <p className="warning">Visitors reported this shop closed. Check before visiting.</p>}
     <div className="shop-links">
+      <a className="maps-link" href={mapsSearchUrl(shop)} target="_blank" rel="noreferrer">
+        View on Google Maps <IconExternalLink />
+      </a>
       {website && (shop.hours_text || shop.hours_weekly || (shop.hours_source_url && shop.hours_source_url !== website)) &&
         <a href={website} target="_blank" rel="noreferrer"><WebsiteIcon size={18} />Official site</a>}
       {instagram && <a href={instagram} target="_blank" rel="noreferrer"><InstagramIcon size={18} />Instagram</a>}
