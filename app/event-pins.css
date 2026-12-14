@@ -1,0 +1,125 @@
+/* MapLibre centres the 44 px face. The date extends below the anchor and
+   is part of the same button. See Pin / Event group in Washi & Sumi. */
+.map-region .event-pin {
+  height: var(--safe);
+  color: var(--ink);
+  font: 700 13px/1.25 var(--font-sans);
+  letter-spacing: -.15px;
+
+  & > button, & > span {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    border-radius: var(--radius-card);
+    font: inherit;
+    letter-spacing: inherit;
+  }
+  & > button { pointer-events: auto; }
+  @media (hover: hover) {
+    & > button:hover .pin-date { text-decoration: underline; text-underline-offset: 2px; }
+  }
+  & .pin-face { display: flex; align-items: center; height: var(--safe); }
+  & .event-pill, & .event-pill > *, & .pin-date {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-pill);
+  }
+  & .event-pill {
+    gap: 2px;
+    padding: 2px;
+    border: 1px solid var(--ink);
+    background: var(--halo);
+    box-shadow: var(--pin);
+  }
+  & .event-pill > * {
+    width: 30px;
+    height: 30px;
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+  & .event-pill b { background: var(--ink); font-size: var(--text-control); letter-spacing: -.35px; }
+  & .pin-date {
+    min-width: 62px;
+    height: 24px;
+    margin-top: 3px;
+    padding-inline: 9px;
+    white-space: nowrap;
+    background: var(--card);
+    box-shadow: var(--floating);
+  }
+  & small {
+    background: var(--card);
+    color: var(--ink);
+    font-size: var(--text-note);
+    border-radius: var(--radius-pill);
+    padding: 2px 5px;
+    white-space: nowrap;
+  }
+  & .event-pill span[data-later="true"] { background: var(--paper); color: var(--accent); }
+  &[data-later="true"] {
+    & .event-pill { border-color: var(--accent); background: var(--card); }
+    & .event-pill b { background: var(--pink); color: var(--spring); }
+    & .pin-date { color: var(--spring); font-weight: 600; }
+  }
+  &[data-selected="true"] {
+    & .event-pill { border: 3px solid var(--secondary); box-shadow: 0 0 0 2px var(--card), var(--pin); }
+    & .event-pill > * { width: 34px; height: 34px; }
+    & .pin-date { background: var(--secondary); color: var(--on-accent); }
+  }
+}
+
+.home-sheet:has(> .event-group) {
+  padding-bottom: max(27px, env(safe-area-inset-bottom));
+  &::before { margin-bottom: 8px; }
+}
+.home-sheet > .event-group {
+  gap: var(--inset);
+  & .sheet-heading button {
+    flex: none;
+    border: 1px solid var(--stroke);
+    background: var(--card);
+    color: var(--secondary);
+    border-radius: 50%;
+  }
+  & h1 { overflow-wrap: anywhere; outline: 0; }
+  & .event-rows {
+    max-height: min(274px, 54dvh - 103px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+  & .event-rows button {
+    display: flex;
+    width: 100%;
+    min-height: 82px;
+    gap: 14px;
+    padding-block: var(--inset);
+    border-top: 1px solid var(--stroke);
+    line-height: 1.25;
+    text-align: left;
+    color: var(--secondary);
+  }
+  & .event-rows button:focus-visible { outline-offset: -3px; }
+  & .event-rows button:hover { background: var(--soft); }
+  & .event-rows i {
+    display: grid;
+    place-items: center;
+    width: var(--safe);
+    height: var(--safe);
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+  & .event-rows span {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+    gap: 2px;
+    overflow-wrap: anywhere;
+    font-size: 13px;
+  }
+  & strong { color: var(--ink); font-size: var(--text-entry); font-weight: 600; letter-spacing: -.35px; }
+  & small { color: var(--muted); font-size: var(--text-tag); font-weight: 500; letter-spacing: .1px; }
+}

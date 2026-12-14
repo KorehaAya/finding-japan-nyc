@@ -6,19 +6,21 @@ import { useSearchParams } from "next/navigation";
 import { IconArrowLeft, IconArrowRight, IconLocationFilled, IconMapPinFilled, IconX } from "@tabler/icons-react";
 import { useAccount } from "../components/account";
 import { EventDetails } from "../components/event-details";
+import { EventGroupSheet, eventMarker } from "../components/event-pins";
 import { ExploreSheet, ViewSwitch } from "../components/explore-sheet";
-import { PlaceList, placeMarkers, shopMarkers } from "../components/places";
+import { PlaceList, selectedShop, shopMarkers } from "../components/places";
 import { ShopDetails } from "../components/shop-details";
 import { VisitSheet } from "../components/visit-sheet";
 import garden from "../docs/design/assets/empty.png";
 import type { Category, Place, ShopPin } from "../lib/discovery";
-import { eventsInView } from "../lib/events";
 import { MapAttribution, MapView, type Viewport } from "../lib/map";
 import { visitDate } from "../lib/visit";
+import { useEventPins, usePinArea } from "./use-event-pins";
 import { city, useLocation, useVisitCamera } from "./use-location";
 import { usePlaces } from "./use-places";
 import "./home.css";
 import "./visits.css";
+import "./event-pins.css";
 
 const empty: Place[] = [];
 
@@ -46,12 +48,8 @@ function Home() {
   const [category, setCategory] = useState<Category | "">("");
   const [list, setList] = useState(false);
   const [group, setGroup] = useState<ShopPin[]>([]);
-  function switchView(showList: boolean) {
-    setGroup([]);
-    setList(showList);
-  }
   const [mapStatus, setMapStatus] = useState<"loading" | "ready" | "error">("loading");
-  const [view, setView] = useState<Viewport>({ width: 0, height: 0, visible: new Map() });
+  const [view, setView] = useState<Viewport>();
   const [attempt, setAttempt] = useState(0);
   const { now, events, retryEvents, shop, shops, venue } = usePlaces(category, shopId, nearbyId);
   const event = Array.isArray(events) ? events.find(e => e.id === eventId) : undefined;
@@ -61,14 +59,28 @@ function Home() {
 
   const browseShops = !!(nearbyId || category);
   const candidates = browseShops ? shops.value : events;
-  const visible = (p: Place) => mapStatus === "error" || view.visible.has(p.id);
-  const visibleShops = browseShops && Array.isArray(shops.value) ? shops.value.filter(visible) : [];
-  const inView = browseShops ? visibleShops : Array.isArray(events) ? eventsInView(events.filter(visible), now) : [];
+  const [area, observeOverlay] = usePinArea();
+  const pins = useEventPins({
+    events: Array.isArray(events) && !browseShops ? events : [], view, area, now,
+    unavailable: mapStatus === "error", pick, zoomTo: location.zoomTo,
+  });
+  const active = pins.active && (!details || (event && pins.active.events.includes(event))) ? pins.active : null;
+  const visibleShops = browseShops && Array.isArray(shops.value)
+    ? shops.value.filter(shop => mapStatus === "error" || view?.visible.has(shop.id)) : [];
+  const inView = browseShops ? visibleShops : pins.visible;
   const grouped = visibleShops.filter(shop => group.some(item => item.id === shop.id));
-  const markers = selected ? placeMarkers([selected], view, now, true, pick)
-    : details || list || account.open || grouped.length ? []
+
+  function switchView(showList: boolean) {
+    setGroup([]);
+    pins.clear();
+    setList(showList);
+  }
+
+  const markers = store ? [selectedShop(store)]
+    : event ? [eventMarker(active ?? { center: event, events: [event] }, now, true)]
+    : !view || details || list || account.open || grouped.length ? []
     : browseShops ? shopMarkers(visibleShops, view, pick, setGroup)
-    : placeMarkers(inView, view, now, false, pick);
+    : pins.markers();
   if (location.position) {
     markers.unshift({ ...location.position, id: "you", content: <span className="position-dot" role="img" aria-label="Your location" /> });
   }
@@ -81,6 +93,7 @@ function Home() {
   function close() {
     if (account.open) account.close();
     else if (details) back();
+    else if (active) pins.close();
     else if (grouped.length) setGroup([]);
     else if (nearbyId) back();
     else { setList(false); location.dismiss(); }
@@ -97,7 +110,7 @@ function Home() {
       <strong>{shopId ? "Shop unavailable" : "This event has ended or is unavailable."}</strong>
       <button onClick={back}>Go back</button>
     </div>;
-    if (selected) return null;
+    if (selected || active) return null;
     if (mapStatus === "error" && !list) {
       return <div className="map-card map-message" role="alert">
         <strong>Map unavailable. Try List or reload the map.</strong>
@@ -134,15 +147,16 @@ function Home() {
       <button onClick={back}><IconArrowLeft />Back to event</button>
     </section>;
     if (details || nearbyId) return null;
+    if (active) return <EventGroupSheet key={active.events[0].id} events={active.events} pick={pick} close={close} />;
     return <ExploreSheet category={category} select={value => { setGroup([]); setCategory(value); }} list={list} setList={switchView} />;
   }
 
   return <main className="home-screen" onKeyDown={e => { if (e.key === "Escape") close(); }}>
     <section className="map-region" aria-label="Discover places">
-      <MapView key={attempt} initialCamera={city} camera={camera ?? location.camera}
+      <MapView key={attempt} initialCamera={city} camera={active?.camera ?? camera ?? location.camera}
         candidates={Array.isArray(candidates) ? candidates : empty} markers={markers}
         layers={{ buildings: true }} onStatus={setMapStatus} onVisibleChange={setView}
-        onUserMove={location.pan} />
+        onUserMove={() => { pins.clear(); location.pan(); }} />
       <header>
         <div className="area-name">
           {details || nearbyId ? <button className="go-back" aria-label="Back" onClick={close}><IconArrowLeft /></button> : <IconMapPinFilled />}
@@ -151,16 +165,18 @@ function Home() {
         </div>
         {account.button}
       </header>
-      <div className="map-overlay">{overlay()}</div>
+      <div ref={observeOverlay} className="map-overlay">{overlay()}</div>
       {location.message && !camera && <button className="location-notice" onClick={location.dismiss}>
         <span role="status">{location.message}</span><IconX aria-label="Dismiss" />
       </button>}
       <div className="map-footer">
         <MapAttribution />
-        {!details && !nearbyId && <button className="locate" disabled={location.locating}
-          onClick={() => { switchView(false); account.close(); location.locate(); }}>
-          <IconLocationFilled />{location.locating ? "Locating…" : "Use my location"}
-        </button>}
+        {!details && !nearbyId && (!active && location.zoomOut ?
+          <button className="locate" onClick={location.zoomOut}><IconArrowLeft />Zoom out</button>
+          : <button className="locate" disabled={location.locating}
+            onClick={() => { switchView(false); account.close(); location.locate(); }}>
+            <IconLocationFilled />{location.locating ? "Locating…" : "Use my location"}
+          </button>)}
       </div>
     </section>
     <div className="home-sheet">{sheet()}</div>

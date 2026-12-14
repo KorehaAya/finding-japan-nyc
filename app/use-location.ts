@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { Camera, Point } from "../lib/map";
+import type { Camera, MapPosition, Point } from "../lib/map";
 
 export const city: Camera = {
   bounds: [{ lat: 40.4774, lng: -74.2591 }, { lat: 40.9176, lng: -73.7002 }],
@@ -23,6 +23,7 @@ export function useLocation() {
   const [position, setPosition] = useState<Point>();
   const [area, setArea] = useState("New York City");
   const [camera, setCamera] = useState<Camera | null>(null);
+  const [previous, setPrevious] = useState<MapPosition>();
   const [locating, setLocating] = useState(false);
   const [message, setMessage] = useState("");
   const request = useRef(0);
@@ -53,6 +54,7 @@ export function useLocation() {
 
   function move(area: string, camera: Camera | null) {
     request.current++;
+    setPrevious(undefined);
     setLocating(false);
     setMessage("");
     setArea(area);
@@ -62,7 +64,12 @@ export function useLocation() {
   return {
     camera, area, position, message, locating,
     dismiss: () => setMessage(""),
-    locate: () => { setLocating(true); setMessage(""); locate(); },
+    locate: () => { setPrevious(undefined); setLocating(true); setMessage(""); locate(); },
+    zoomTo: (from: MapPosition, to: MapPosition) => {
+      move(area, { ...to, fly: true });
+      setPrevious(from);
+    },
+    zoomOut: previous && (() => move(area, { ...previous, fly: true })),
     showCity: () => move("New York City", { ...city }),
     nearby: () => move(position ? "Near you" : "Midtown", local(position ?? midtown)),
     pan: () => move("New York City", null),

@@ -4,14 +4,19 @@ import dynamic from "next/dynamic";
 import type { ReactNode } from "react";
 
 export type Point = { lat: number; lng: number };
-export type Camera =
-  | { bounds: [Point, Point] }
-  | { center: Point; zoom: number; pitch: number; bearing?: number };
+export type MapPosition = { center: Point; zoom: number; pitch: number; bearing: number };
+export type Camera = { bounds: [Point, Point] } | (MapPosition & { fly?: boolean });
 export type MapMarker = Point & { id: string; content: ReactNode };
+export type ScreenPoint = { x: number; y: number };
 export type Viewport = {
   width: number;
   height: number;
-  visible: Map<string, { x: number; y: number }>;
+  visible: Map<string, ScreenPoint>;
+  position: MapPosition;
+  maxZoom: number;
+  pointAt: (pixel: ScreenPoint) => Point;
+  // Preview a recentered zoom with the current pitch and bearing.
+  projectAt: (point: Point, center: Point, zoom: number) => ScreenPoint;
 };
 export type MapLayers = { buildings: boolean };
 
