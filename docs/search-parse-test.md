@@ -36,7 +36,28 @@ Changes for v2:
 
 `search_shops` matches tags against item leads (`sightings`), and there are **no leads yet**. So every item-mode search currently returns 0 shops, and the app falls back to the category (PRD F3 "no results": show shops in the same category nearby). Example: the Hobonichi query finds 0 shops by tags; category `stationery` returns 2 shops; `bakery_sweets` returns 48.
 
-Tags will start matching once leads exist (official pages, visitor "Found it" reports, claimed shops). See DECISIONS 2026-12-13 for the open question about matching shop names and why-go text meanwhile.
+Tags will start matching once leads exist (official pages, visitor "Found it" reports, claimed shops).
+
+### Update 2026-12-13 evening: likely places (migration `search_shops_likely`)
+
+Item mode now also returns places likely to carry it (`match_kind: "likely"`). Same 10 queries, with the v2 tags, item and category, searched from Midtown (40.754, −73.984) as an anonymous user:
+
+| # | Query | Rows | Kind | Top results |
+|---|---|---|---|---|
+| 1 | uji matcha tin for a gift | 50 (limit) | likely | Cha Cha Matcha Bryant Park, Moka Matcha Vanderbilt Market, Cha Cha Matcha Madison (name hits "matcha") |
+| 2 | ほぼ日手帳 2027 | 2 | likely | Niconeco Zakkaya, Yoseka Land (category stationery) |
+| 3 | 附近的日本文具店 | 2 | category mode (`null`) | unchanged |
+| 4 | japanese bakery near me | 48 | category mode (`null`) | unchanged |
+| 5 | melon pan | 48 | likely | Cafe Zaiya, Uncle Tetsu, Tomiz (category, nearest first) |
+| 6 | Pilot Iroshizuku fountain pen ink | 2 | likely | Niconeco Zakkaya, Yoseka Land |
+| 7 | 抹茶のお菓子 おみやげ | 50 (limit) | likely | Sweets Laboratory by Hanamizuki, Cha Cha Matcha, Moka Matcha |
+| 8 | Kewpie mayo | 29 | likely | Sunrise Mart Midtown, Dainobu Gourmet Deli, Katagiri |
+| 9 | 想买鬼灭之刃的手办 | 18 | likely | J & L Game, Sanrio Hello Kitty Store, Sanrio Times Square |
+| 10 | donabe clay pot for rice | 8 | likely | Miya Shoji & Interiors, Sara Japanese Pottery, Kinka |
+
+**All 8 item queries return likely places.** A temporary official lead for melon pan at a far-away bakery (J-Petal) ranked first as `lead`, above the nearer likely bakeries (rolled back).
+
+Known gap: stationery items only reach the 2 shops filed as `stationery`. Kinokuniya (`books_manga`) and MUJI (`japanese_brand`) also sell pens and planners but have no stationery words in their why-go text. Possible follow-up: related categories per category (e.g. stationery → books_manga, japanese_brand) as a weaker hint.
 
 ## Not tested live
 

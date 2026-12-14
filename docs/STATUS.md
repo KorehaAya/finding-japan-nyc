@@ -2,7 +2,7 @@
 
 Update this file at the end of every work session, so the next session (Aya, Claude or Codex) can start without re-reading the chat.
 
-**Last updated:** 2026-12-13 · by Claude (pending migrations applied) and Codex (F1 grouped event pins)
+**Last updated:** 2026-12-13 (evening) · by Claude (likely places in item search)
 
 ### F1 grouped event pins · Codex · 2026-12-13
 
@@ -73,6 +73,8 @@ Done:
   - Migrations `search_parse_support` (rate-limit table, parse cache) and `drop_coords_fetched_at` applied 2026-12-13 afternoon with Aya present. Checked: 30 calls allowed and the 31st blocked (database test, rolled back); live cache hit 0.28 s vs 3.4 s for a fresh AI parse; the new RPCs are service_role only. Types updated.
   - Gate check below (5b). Signed-in stamp test not run: not signed in on the live app in Chrome.
 
+- **2026-12-13 M1 session 5 (branch `claude/m1-likely-places`):** migration `search_shops_likely` (Aya approved the proposal): item searches also return "likely" places (name / why-go / category match, ranked below real leads, `match_kind: lead | likely`). The 10 test queries: all 8 item queries now return likely places (2–50 rows); category queries unchanged; a temporary lead ranked above likely places (rolled back). `docs/API.md`, types, `docs/search-parse-test.md` updated.
+
 In progress: nothing.
 
 ## Next up
@@ -92,10 +94,10 @@ In progress: nothing.
    c. Signed-in `collect-stamp` test. Once S8 is deployed, Aya can sign in to the [app](https://finding-japan-nyc.vercel.app) in Chrome, open the email link in the same browser and tap Collect stamp at an approved shop. Verify the visit appears in her book. Never share a login token or session in chat.
    d. Done 2026-12-13: `shops.coords_fetched_at` dropped.
    e. Done 2026-12-13: `events.event_type`.
-   f. **Decide (PM chat):** item searches find 0 shops until item leads exist (`sightings` is empty). Option: let `search_shops` item mode also match shop names, why-go text and the parsed category, ranked below real leads.
+   f. Done 2026-12-13: likely places in item search (`match_kind`). Possible follow-up: related categories as a weaker hint (stationery items only reach the 2 `stationery` shops today, not Kinokuniya or MUJI).
 6. **Aya:** Done: PRs #3–#8 merged, Vercel redirect URLs added to Supabase Auth, OpenAI key in Edge Function secrets (expires 2027-03-12). Open: the review items in 4; sign in on the live app in Chrome for test 5c; sign-in for 5c is still open.
 7. **Aya:** deadline.
-8. **Codex:** check chain branches against official store locators (MUJI, Daiso, Uniqlo, Kinokuniya, Sunrise Mart, BOOKOFF, Beard Papa's, Shiseido) and list missing branches. PRs #6, #7 and #8 merged 2026-12-12. S2, S3 and the adaptive event window are on `codex/app-s2-s3`.
+8. **Codex:** check chain branches against official store locators (MUJI, Daiso, Uniqlo, Kinokuniya, Sunrise Mart, BOOKOFF, Beard Papa's, Shiseido) and list missing branches. PRs #6, #7 and #8 merged 2026-12-12. S2, S3 and the adaptive event window are on `codex/app-s2-s3`. Next for search: wire the search bar to `search-parse` + `search_shops` (item mode with `p_category`), show `match_kind: likely` rows under "No recent sighting · Places likely to carry it" (`docs/API.md`).
 
 ## Blockers / open questions
 
