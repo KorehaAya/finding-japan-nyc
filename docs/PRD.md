@@ -191,6 +191,18 @@ Acceptance:
 - Browse and search without an account. Saving, stamps, find cards need sign-in.
 - Sign-in: email magic link **[Confirm: also anonymous first, upgrade later?]**.
 
+### F14 First use and discoverability (Must)
+Aya's phone test (2026-12-13): first use is hard; the goshuin has no visible entry (the book link is inside the account sheet) and search does nothing.
+- **Onboarding, once:** 3 short cards on first open, skippable, never shown again: (1) Japanese places and events near you, (2) search any item or place, (3) collect a goshuin stamp at each place → your book. The last card primes location ("Used to show what's near you and to stamp; read only when you tap") before the browser prompt.
+- **Always-visible goshuin entry:** a "Book" button in the header next to Sign in (shows the stamp count once signed in). Signed out → the book shows a sample page and "Sign in to start your book".
+- **Stamp on the shop page:** "Collect stamp" is a primary button, with a one-line hint when too far ("Collect when you're within 500 m").
+- **Near-a-place nudge:** while the app is open and location is already allowed, if she is within 500 m of an approved place she hasn't stamped today, a small banner "You're near KINKA — collect its stamp". Foreground only, at most once per place per day, dismissible. No background location.
+- **Empty states teach:** empty book → how to get the first stamp; no results → what to try next.
+
+Acceptance:
+- [ ] A first-time tester (Dot task 5) finds the stamp flow without help.
+- [ ] Onboarding takes ≤ 20 s and is skippable on every card.
+
 ### F13 Seasonal map layer (Could)
 - Spring first: well-known sakura spots (Brooklyn Botanic Garden, Central Park, Roosevelt Island, Sakura Park, Flushing Meadows) get pink route lines and a petal effect on the 3D map.
 - Shown only inside a set date window (about late March to early May) and only when zoomed into that area; off when the device asks for reduced motion.
