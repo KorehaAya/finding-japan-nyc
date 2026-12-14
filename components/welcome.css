@@ -1,0 +1,101 @@
+.welcome {
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 480px);
+  margin: auto;
+  min-height: 100dvh;
+  padding: max(52px, env(safe-area-inset-top)) 0 max(38px, env(safe-area-inset-bottom));
+  color: var(--ink);
+  font: 500 var(--text-control)/1.25 var(--font-sans);
+  letter-spacing: -.15px;
+  & button, & header, & header span, & header i, & footer, & .primer {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+  & button {
+    cursor: pointer;
+    min-width: 44px;
+    min-height: 44px;
+    justify-content: center;
+    font-weight: 600;
+    color: var(--secondary);
+  }
+  & button:focus-visible { outline: 3px solid var(--secondary); outline-offset: 2px; }
+  & button svg, & .primer svg { flex: none; width: 20px; height: 20px; }
+  & header { margin: 0 24px; justify-content: space-between; }
+  & header span { font: 700 16px/1.25 var(--title-face); letter-spacing: -.55px; }
+  & header i {
+    width: 31px; height: 31px; border: 2px solid var(--accent); border-radius: 9px 7px 8px 6px;
+    color: var(--accent); transform: rotate(-6deg); justify-content: center;
+  }
+  & footer { gap: 12px; margin: auto 24px 0; padding-top: 20px; }
+  & footer button { width: 54px; height: 54px; border-radius: var(--curve); background: var(--card); border: 1px solid var(--stroke); }
+  & footer button:last-child {
+    flex: 1; background: var(--accent); color: var(--on-accent); border: none; font-size: var(--text-entry);
+  }
+  & .primer {
+    text-align: left;
+    margin: 18px 0 0;
+    padding: 12px 14px;
+    background: var(--wash);
+    color: var(--secondary);
+    border-radius: var(--curve);
+    font-size: var(--text-chip);
+    line-height: 1.45;
+  }
+}
+body:has(> .welcome) { background: var(--fiber) var(--paper); }
+.welcome-figure {
+  display: grid;
+  place-items: center;
+  position: relative;
+  margin: 6px var(--grid) 0;
+  height: clamp(148px, 100dvh - 448px, 356px);
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  container-type: size;
+  & .welcome-art { width: 100%; height: 100%; max-height: 338px; }
+  &::after { content: ""; position: absolute; inset: 0; background: var(--fiber); opacity: .4; pointer-events: none; }
+}
+.welcome-copy {
+  padding: 0 28px;
+  text-align: center;
+  & h1 { font: 700 34px/1.22 var(--title-face); letter-spacing: -1.45px; text-wrap: balance; }
+  & p { font-size: var(--text-body); line-height: 1.55; color: var(--muted); margin: 16px auto 0; text-wrap: balance; font-weight: 400; }
+  & .steps { display: flex; gap: 7px; justify-content: center; margin: 9px 0 23px; }
+  & i { width: 7px; height: 7px; border-radius: 9px; background: var(--stroke); }
+  & i[data-active=true] { background: var(--accent); width: 26px; }
+}
+.welcome-album { position: relative; width: 337px; height: 315px; max-width: 100%; }
+.welcome-album::before { content: ""; position: absolute; inset: 12px 25px; border-radius: 50%; background: #f2ded3; }
+.welcome-album > div {
+  position: absolute; width: 204px; height: 266px; border-radius: 5px; box-shadow: 0 9px 16px #4b392333;
+}
+.welcome-album > div:first-child {
+  left: 7%; top: 12px; transform: rotate(-13deg); background: var(--fiber) var(--secondary); border: 1px solid #162c45;
+}
+.welcome-album > div:first-child div:first-child { height: calc(100% - 18px); margin: 9px; border: 1px solid #d1b68a; border-radius: 3px; }
+.welcome-album > div:first-child div:last-child { position: absolute; inset: 19px 24px auto; border: 2px solid #d1b68a; height: 140px; }
+.welcome-album > div:first-child span { position: absolute; left: 20px; bottom: -24px; height: 66px; width: 14px; background: var(--accent); }
+.welcome-album > div:nth-child(2) {
+  right: 7%; top: 31px; transform: rotate(10deg); display: grid; place-items: center;
+  background: var(--fold), var(--fiber), var(--paper); border: 1px solid var(--stroke);
+  box-shadow: 3px 3px var(--card), 4px 4px var(--stroke), 7px 7px var(--card), 8px 8px var(--stroke), 0 12px 18px #44281830;
+}
+
+.welcome-album > div:nth-child(2) > div { transform: scale(.85) rotate(-3deg); }
+@container (height < 325px) { .welcome-album { transform: scale(.78); } }
+@container (height < 260px) { .welcome-album { transform: scale(.59); } }
+@container (height < 200px) { .welcome-album { transform: scale(.44); } }
+@media (max-width: 390px), (max-height: 760px) {
+  .welcome { padding-block: max(14px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-bottom)); }
+  .welcome-copy { padding-inline: 21px; }
+  .welcome-copy h1 { font-size: 30px; }
+  .welcome-copy p { font-size: 16px; }
+}
+@media (max-height: 650px) {
+  .welcome-copy h1 { font-size: 25px; }
+  .welcome-copy p { font-size: 15px; margin-top: 9px; }
+  .welcome-copy .steps { margin-bottom: 12px; }
+  .welcome .primer { margin-top: 10px; }
+}

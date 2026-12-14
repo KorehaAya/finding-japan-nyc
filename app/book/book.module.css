@@ -109,6 +109,40 @@
 .paging { width: 214px; margin: var(--gutter) auto var(--compact); }
 .paging button:disabled { cursor: default; opacity: .4; }
 .hint { text-align: center; }
+.saved { display: flex; align-items: center; gap: 8px; font-size: var(--text-control); color: var(--pine); }
+.first {
+  align-items: center;
+  text-align: center;
+  gap: 20px;
+  & p, & li { font-size: var(--text-date); line-height: 1.5; }
+  & p { color: var(--muted); text-wrap: balance; }
+  & li { text-align: left; display: flex; align-items: center; gap: 10px; padding: 14px 0; }
+  & li + li { border-top: 1px solid var(--stroke); }
+  & li svg { color: var(--secondary); flex: none; }
+}
+.book .start {
+  margin: 24px var(--gutter) 14px;
+  background: var(--accent);
+  color: var(--on-accent);
+  height: 54px;
+  border-radius: var(--curve);
+  font-size: var(--text-entry);
+}
+.blank {
+  width: 140px;
+  height: 140px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--accent);
+  border: 2px dashed currentColor;
+}
+@media (max-height: 720px) {
+  .first { gap: 10px; }
+  .first li { padding: 8px 0; }
+  .blank { width: 96px; height: 96px; }
+  .book .start { margin-block: 12px 8px; }
+}
 .empty, .login {
   margin-block: auto;
   align-items: center;

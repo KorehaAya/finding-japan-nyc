@@ -1,7 +1,6 @@
 "use client";
 
 import { IconArrowRight, IconList, IconMap, IconSearch } from "@tabler/icons-react";
-import { useState } from "react";
 import type { Category } from "../lib/discovery";
 import { CategoryChips } from "./category-chips";
 
@@ -12,30 +11,21 @@ export function ViewSwitch({ list, setList }: { list: boolean; setList: (show: b
   </div>;
 }
 
-export function ExploreSheet({ category, select, list, setList }: {
+export function ExploreSheet({ category, select, list, setList, search }: {
   category: Category | "";
   select: (category: Category | "") => void;
   list: boolean;
   setList: (show: boolean) => void;
+  search: () => void;
 }) {
-  const [notice, setNotice] = useState(false);
   return <section className="explore" aria-label="Explore nearby">
     <div className="sheet-heading">
       <h1>Explore nearby</h1>
       <ViewSwitch list={list} setList={setList} />
     </div>
     <CategoryChips selected={category} select={select} />
-    <form role="search" onSubmit={event => {
-      event.preventDefault();
-      const input = event.currentTarget.querySelector("input")!;
-      if (!input.value.trim()) input.focus();
-      else setNotice(true);
-    }}>
-      <IconSearch />
-      <input type="search" placeholder="Search an item or place" aria-label="Search an item or place"
-        onChange={() => setNotice(false)} />
-      <button aria-label="Search"><IconArrowRight /></button>
-    </form>
-    {notice && <p role="status">Search is coming soon. Try a category above.</p>}
+    <button className="open-search" onClick={search}>
+      <IconSearch />Search an item or place<i><IconArrowRight /></i>
+    </button>
   </section>;
 }

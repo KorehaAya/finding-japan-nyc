@@ -23,10 +23,11 @@ export function EventGlyph({ type, size = 21 }: { type: EventType; size?: number
 }
 
 export function selectedShop(shop: ShopPin): MapMarker {
+  const Glyph = shopIcons[shop.category];
   return {
     id: shop.id, lat: shop.lat, lng: shop.lng,
-    content: <div className="shop-pin">
-      <span role="img" aria-label={shop.name}><MapPin kind="shop" name={shop.category} selected /></span>
+    content: <div className="shop-focus" role="img" aria-label={shop.name}>
+      <span><Glyph size={25} /></span><b>{shop.name}</b>
     </div>,
   };
 }

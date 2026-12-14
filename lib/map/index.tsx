@@ -5,7 +5,8 @@ import type { ReactNode } from "react";
 
 export type Point = { lat: number; lng: number };
 export type MapPosition = { center: Point; zoom: number; pitch: number; bearing: number };
-export type Camera = { bounds: [Point, Point] } | (MapPosition & { fly?: boolean });
+export type Camera = { bounds: [Point, Point]; padding?: { top: number; bottom: number; left: number; right: number }; maxZoom?: number }
+  | (MapPosition & { fly?: boolean });
 export type MapMarker = Point & { id: string; content: ReactNode };
 export type ScreenPoint = { x: number; y: number };
 export type Viewport = {

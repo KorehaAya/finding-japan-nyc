@@ -53,12 +53,13 @@ export function useAccount() {
 
   return {
     open, close, userId, ready,
+    promptBook: () => { setPurpose("book"); setOpen(true); },
     promptSave: () => { setPurpose("save"); setOpen(true); },
     promptCollect: (renew = false) => { setPurpose(renew ? "renew" : "collect"); setOpen(true); },
     button: <button className="account-button" aria-expanded={open}
       aria-label={email ? `Signed in as ${email}` : "Sign in"}
       onClick={() => open ? close() : setOpen(true)}>
-      {email ? <><IconUserCheck />Account</> : <><IconUser />Sign in</>}
+      {userId ? <IconUserCheck /> : <><IconUser />Sign in</>}
     </button>,
     panel: open && <AccountPanel email={purpose === "renew" ? undefined : email}
       invalidLink={invalidLink} purpose={purpose} close={close} />,

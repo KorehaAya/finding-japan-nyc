@@ -8,19 +8,28 @@ import { useAccount } from "../components/account";
 import { EventDetails } from "../components/event-details";
 import { EventGroupSheet, eventMarker } from "../components/event-pins";
 import { ExploreSheet, ViewSwitch } from "../components/explore-sheet";
+import { NearbyReminder } from "../components/nearby-reminder";
+import { SearchBar, SearchSheet } from "../components/search";
+import { ItemStatus, searchMarkers } from "../components/search-results";
+import { BookIcon } from "../components/icons";
+import { FirstUse } from "../components/welcome";
 import { PlaceList, selectedShop, shopMarkers } from "../components/places";
 import { ShopDetails } from "../components/shop-details";
 import { VisitSheet } from "../components/visit-sheet";
 import garden from "../docs/design/assets/empty.png";
 import type { Category, Place, ShopPin } from "../lib/discovery";
 import { MapAttribution, MapView, type Viewport } from "../lib/map";
-import { visitDate } from "../lib/visit";
+import type { Hit } from "../lib/search";
+import { distanceMeters, visitDate } from "../lib/visit";
+import { useBook } from "./use-book";
+import { useSearch } from "./use-search";
 import { useEventPins, usePinArea } from "./use-event-pins";
 import { city, useLocation, useVisitCamera } from "./use-location";
 import { usePlaces } from "./use-places";
 import "./home.css";
 import "./visits.css";
 import "./event-pins.css";
+import "./search.css";
 
 const empty: Place[] = [];
 
@@ -37,13 +46,13 @@ function pick(place: Place) {
   visit("next" in place ? "event" : "shop", place.id);
 }
 
-function Home() {
+function Home({ prime }: { prime: boolean }) {
   const params = useSearchParams();
   const eventId = params.get("event");
   const shopId = !eventId ? params.get("shop") : null;
   const nearbyId = !eventId && !shopId ? params.get("nearby") : null;
   const details = !!(shopId || eventId);
-  const location = useLocation();
+  const location = useLocation(prime);
   const account = useAccount();
   const [category, setCategory] = useState<Category | "">("");
   const [list, setList] = useState(false);
@@ -56,12 +65,21 @@ function Home() {
   const store = shop.value === "error" ? null : shop.value;
   const selected = event || store;
   const camera = useVisitCamera(selected ?? venue, !!nearbyId);
+  const book = useBook(account.userId, now);
+  const search = useSearch(location.position, view);
+  const searching = search.open && !details && !nearbyId;
+  const result = search.chosen?.id === shopId ? search.chosen : undefined;
+  const findItem = result ? search.query?.item_name ?? undefined : undefined;
+  function openResult(hit: Hit) {
+    search.choose(hit);
+    visit("shop", hit.id);
+  }
 
   const browseShops = !!(nearbyId || category);
-  const candidates = browseShops ? shops.value : events;
+  const candidates = searching ? search.candidates : browseShops ? shops.value : events;
   const [area, observeOverlay] = usePinArea();
   const pins = useEventPins({
-    events: Array.isArray(events) && !browseShops ? events : [], view, area, now,
+    events: Array.isArray(events) && !browseShops && !searching ? events : [], view, area, now,
     unavailable: mapStatus === "error", pick, zoomTo: location.zoomTo,
   });
   const active = pins.active && (!details || (event && pins.active.events.includes(event))) ? pins.active : null;
@@ -79,6 +97,7 @@ function Home() {
   const markers = store ? [selectedShop(store)]
     : event ? [eventMarker(active ?? { center: event, events: [event] }, now, true)]
     : !view || details || list || account.open || grouped.length ? []
+    : searching ? searchMarkers(search, view, openResult)
     : browseShops ? shopMarkers(visibleShops, view, pick, setGroup)
     : pins.markers();
   if (location.position) {
@@ -96,11 +115,12 @@ function Home() {
     else if (active) pins.close();
     else if (grouped.length) setGroup([]);
     else if (nearbyId) back();
+    else if (searching) search.close();
     else { setList(false); location.dismiss(); }
   }
 
   function overlay() {
-    if (account.open) return null;
+    if (account.open || searching) return null;
     if (failed) return <div className="map-card map-message" role="alert">
       <strong>Couldn’t load {shopId || browseShops ? "shops" : "events"}.</strong>
       <button onClick={shopId ? shop.retry : browseShops && shops.value === "error" ? shops.retry : retryEvents}>Try again</button>
@@ -135,8 +155,10 @@ function Home() {
 
   function sheet() {
     if (account.open) return account.panel;
-    if (selected) return <VisitSheet key={selected.id} place={selected} account={account}
+    if (selected) return <VisitSheet key={selected.id} place={selected} account={account} findItem={findItem}
+      far={!!location.position && distanceMeters(selected, location.position) > 500}
       nearby={event ? () => { switchView(false); visit("nearby", event.id); } : undefined}>
+      {result && findItem && <ItemStatus hit={result} item={findItem} />}
       {event ? <EventDetails event={event} now={now} position={location.position} openShop={id => visit("shop", id)} />
         : store && <ShopDetails shop={store} now={now} position={location.position} events={events}
           retryEvents={retryEvents} openEvent={id => visit("event", id)} />}
@@ -147,31 +169,41 @@ function Home() {
       <button onClick={back}><IconArrowLeft />Back to event</button>
     </section>;
     if (details || nearbyId) return null;
+    if (searching) return <SearchSheet key={search.panel + search.start} search={search} position={location.position} open={openResult} />;
     if (active) return <EventGroupSheet key={active.events[0].id} events={active.events} pick={pick} close={close} />;
-    return <ExploreSheet category={category} select={value => { setGroup([]); setCategory(value); }} list={list} setList={switchView} />;
+    return <ExploreSheet category={category} select={value => { setGroup([]); setCategory(value); }} list={list} setList={switchView}
+      search={() => { switchView(false); location.dismiss(); search.edit(""); }} />;
   }
 
   return <main className="home-screen" onKeyDown={e => { if (e.key === "Escape") close(); }}>
     <section className="map-region" aria-label="Discover places">
-      <MapView key={attempt} initialCamera={city} camera={active?.camera ?? camera ?? location.camera}
+      <MapView key={attempt} initialCamera={city} camera={active?.camera ?? camera ?? search.camera ?? location.camera}
         candidates={Array.isArray(candidates) ? candidates : empty} markers={markers}
         layers={{ buildings: true }} onStatus={setMapStatus} onVisibleChange={setView}
         onUserMove={() => { pins.clear(); location.pan(); }} />
       <header>
         <div className="area-name">
-          {details || nearbyId ? <button className="go-back" aria-label="Back" onClick={close}><IconArrowLeft /></button> : <IconMapPinFilled />}
-          {camera ? "New York City" : location.area}
-          {!camera && location.area !== "New York City" && <span className="today">{visitDate.format(now)}</span>}
+          {details || nearbyId || searching ? <button className="go-back" aria-label="Back" onClick={close}><IconArrowLeft /></button> : <IconMapPinFilled />}
+          <div>{camera || location.area === "New York City" ? "NYC" : location.area}
+            <time className="today">{visitDate.format(now)}</time>
+          </div>
         </div>
+        <a className="book-button" href="/book">
+          <BookIcon size={19} />Book{account.userId && book.summary?.count != null && <b>{book.summary.count}</b>}
+        </a>
         {account.button}
       </header>
+      {searching && !account.open && <SearchBar search={search} />}
+      {location.position && account.ready && book.summary && !details && !nearbyId && !category && !active &&
+        !list && !searching && !account.open && <NearbyReminder key={book.day} day={book.day} today={book.summary.today}
+          position={location.position} moved={location.setPosition} open={pick} />}
       <div ref={observeOverlay} className="map-overlay">{overlay()}</div>
       {location.message && !camera && <button className="location-notice" onClick={location.dismiss}>
         <span role="status">{location.message}</span><IconX aria-label="Dismiss" />
       </button>}
       <div className="map-footer">
         <MapAttribution />
-        {!details && !nearbyId && (!active && location.zoomOut ?
+        {!details && !nearbyId && !searching && (!active && location.zoomOut ?
           <button className="locate" onClick={location.zoomOut}><IconArrowLeft />Zoom out</button>
           : <button className="locate" disabled={location.locating}
             onClick={() => { switchView(false); account.close(); location.locate(); }}>
@@ -184,5 +216,5 @@ function Home() {
 }
 
 export default function Page() {
-  return <Suspense><Home /></Suspense>;
+  return <Suspense><FirstUse>{prime => <Home prime={prime} />}</FirstUse></Suspense>;
 }

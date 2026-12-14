@@ -2,10 +2,10 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { IconArrowLeft, IconArrowRight, IconChevronDown, IconChevronUp, IconLock } from "@tabler/icons-react";
-import { AccountPanel, useAccount } from "../../components/account";
-import { BookIcon, StampIcon } from "../../components/icons";
+import { IconArrowLeft, IconArrowRight, IconCheck, IconChevronDown, IconChevronUp, IconLock } from "@tabler/icons-react";
+import { useAccount } from "../../components/account";
+import { BookIcon, LocationIcon, StampIcon } from "../../components/icons";
+import { SampleSeal } from "../../components/sample-seal";
 import { StampSeal } from "../../components/stamp-seal";
 import { cachedPages, offlineOwner, storePages } from "../../lib/book-cache";
 import { loadBook } from "../../lib/stamp-api";
@@ -94,6 +94,7 @@ function Leaves({ pages, online }: { pages: Stamp[]; online: boolean }) {
           <span>{series === "shop" ? "Shop stamp" : "Community stamp"}</span>
           <strong>{shop_name}</strong>
           <time dateTime={stamp.visit_date}>{date}</time>
+          {pages.length === 1 && !expanded && <span className={styles.saved}><IconCheck size={18} />Stamp saved</span>}
           <span className={styles.link}>
             {expanded ? <>Hide my answers <IconChevronUp size={17} /></> : <>View my answers <IconChevronDown size={17} /></>}
           </span>
@@ -101,12 +102,42 @@ function Leaves({ pages, online }: { pages: Stamp[]; online: boolean }) {
         {expanded && <VisitAnswers stamp={stamp} online={online} />}
       </article>
     </div>
+    {pages.length === 1 ? <Link className={styles.start} href="/">Back to map <IconArrowRight size={20} /></Link> :
     <nav className={styles.paging} aria-label="Turn pages">
       <button aria-label="Newer stamp" disabled={!index} onClick={() => turn(index - 1)}><IconArrowLeft size={19} /></button>
       <span aria-live="polite">{index + 1} of {pages.length}</span>
       <button aria-label="Older stamp" disabled={index === pages.length - 1} onClick={() => turn(index + 1)}><IconArrowRight size={19} /></button>
-    </nav>
+    </nav>}
     <p className={styles.hint}>{pages.length === 1 ? "Tap the page to see your visit" : "Swipe to turn the page"}</p>
+  </div>;
+}
+
+function FirstPage({ signIn }: { signIn?: () => void }) {
+  return <div className={styles.reader}>
+    <div className={styles.meta}>
+      <span>{signIn ? "Sample page" : "0 stamps"}</span><span>New York City</span>
+    </div>
+    <div className={styles.accordion}>
+      <article className={`${styles.leaf} ${styles.first}`}>
+        {signIn ? <>
+          <span className={styles.folio}>Sample stamp</span>
+          <SampleSeal />
+          <h2>Kumo Tea House</h2>
+          <p>Collect a seal at each shop you visit. Only you can see your book.</p>
+        </> : <>
+          <div className={styles.blank}><StampIcon size={54} /></div>
+          <h2>Your first stamp</h2>
+          <ol>
+            <li><LocationIcon size={22} /><span>Visit a shop on the map.</span></li>
+            <li><StampIcon size={22} /><span>Within 500 m, open its page and tap <b>Collect stamp</b>.</span></li>
+          </ol>
+          <p>A dated seal will appear here.</p>
+        </>}
+      </article>
+    </div>
+    {signIn ? <button className={styles.start} onClick={signIn}>Sign in to start your book <IconArrowRight size={20} /></button>
+      : <Link className={styles.start} href="/">Find a place nearby <IconArrowRight size={20} /></Link>}
+    <p className={styles.hint}>{signIn ? "Sample data" : "One stamp per shop, per day"}</p>
   </div>;
 }
 
@@ -135,19 +166,18 @@ function MyPages({ owner, online }: { owner: string; online: boolean }) {
       </p>
       : status === "full" && <p className={styles.message}>Device storage unavailable. Pages are saved online.</p>}
     {pages.length ? <Leaves pages={pages} online={online} />
+      : online && (status === "ready" || status === "full") ? <FirstPage />
       : <div className={styles.empty}>
         <StampIcon size={56} />
         <h2>{!online ? "No pages on this device" : status === "loading" ? "Opening your book…"
-          : status === "failed" ? "Your book is unavailable" : "Your first page awaits"}</h2>
-        {!online ? <p>Reconnect to download your stamps.</p> : status !== "loading" && status !== "failed" &&
-          <><p>Visit a shop and tap Collect stamp to add a page.</p><Link href="/">Explore the map</Link></>}
+          : "Your book is unavailable"}</h2>
+        {!online && <p>Reconnect to download your stamps.</p>}
       </div>}
   </>;
 }
 
 export function PrivateBook() {
-  const router = useRouter();
-  const { ready, userId, panel } = useAccount();
+  const { ready, userId, panel, promptBook } = useAccount();
   const online = useSyncExternalStore(connectivity, () => navigator.onLine, () => true);
   const owner = online ? userId : offlineOwner();
 
@@ -159,9 +189,10 @@ export function PrivateBook() {
     </header>
     {owner ? <MyPages owner={owner} key={owner} online={online} />
       : !ready && online ? <div role="status" className={styles.empty}>Opening your book…</div>
+      : online && !panel ? <FirstPage signIn={promptBook} />
       : <div className={styles.login}>
         <BookIcon size={48} />
-        {online ? panel || <AccountPanel purpose="book" invalidLink={false} close={() => router.push("/")} />
+        {online ? panel
           : <p>Go online and sign in to open your private book.</p>}
       </div>}
   </main>;

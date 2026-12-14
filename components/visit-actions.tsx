@@ -60,8 +60,8 @@ function SaveButton({ target, id, account, onSave }: {
   </>;
 }
 
-export function VisitActions({ place, account, nearby, findItem }: {
-  place: Place; account: AccountActions; nearby?: () => void; findItem?: string;
+export function VisitActions({ place, account, nearby, findItem, far }: {
+  place: Place; account: AccountActions; nearby?: () => void; findItem?: string; far?: boolean;
 }) {
   const event = "event_type" in place;
   // Only Find results supply an item. A map category or event is not a search.
@@ -74,6 +74,7 @@ export function VisitActions({ place, account, nearby, findItem }: {
     <SaveButton key={`${place.id}:${account.userId}`} account={account} onSave={remember}
       id={place.id} target={event ? "event" : "shop"} />
     {!event && <CollectStamp key={account.userId} shop={place} owner={account.userId} signIn={account.promptCollect} />}
+    {!event && far && <p className="stamp-distance">Collect when you’re within 500 m</p>}
     {nearby && <button className="nearby-action" onClick={nearby}>See nearby shops</button>}
   </div>;
 }

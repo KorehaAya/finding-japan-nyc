@@ -2,7 +2,15 @@
 
 Update this file at the end of every work session, so the next session (Aya, Claude or Codex) can start without re-reading the chat.
 
-**Last updated:** 2026-12-13 (evening) · by Claude (likely places in item search)
+**Last updated:** 2026-12-13 (night) · by Claude (likely places, PR #14) and Codex (F3, F4, F14, PR #15)
+
+### First use and search · Codex · 2026-12-13
+
+`codex/first-use-search` connects `search-parse` on submit and reruns only `search_shops` on tag changes. Three ranked rows share their numbers with map pins. Item searches pass the category hint and distinguish sourced leads from likely shops using the deployed `match_kind` contract on `claude/m1-likely-places`. Go and Save in a result’s shop sheet record the item for 24 hours. Empty results offer the best tag to remove, category browsing and an editable find card. The card can be copied. Direct delivery awaits F7.
+
+First visits get three skippable cards. Book opens a signed-out sample or the private book, with instructions for the first stamp. The home map checks for approved shops within 500 m only with existing location permission while visible. It skips shops stamped today and remembers only the NYC day and place IDs for reminders. Collect stamp still requests a fresh position. See [First use & search in Figma](https://www.figma.com/design/8a2aWrNpgXrmc2RlBwUNf1/UX---FinalProject-WireFrame?node-id=110-870) and the [402 × 874 captures](screenshots/first-use-search/). The reference route lives on `codex/hifi-first-use`.
+
+Build, lint, typecheck, icon checks and all 25 tests passed. Chrome checks at 320–1280 px covered live public searches and simulated locations. Signed-in saves, sightings, collection and failure responses used isolated fixtures. Cached parsing took under a second in one run. A cold request took about 2.9 s and another request hit the six-second client fallback. Recheck the two-second target, a live signed-in visit and first-time discovery on a phone. No Supabase or generated type changes.
 
 ### F1 grouped event pins · Codex · 2026-12-13
 

@@ -61,9 +61,9 @@ export async function fetchShop(id: string, signal: AbortSignal): Promise<Shop |
   return data;
 }
 
-export async function fetchShops(category: Category | "", venue: Point | null, signal: AbortSignal) {
+export async function fetchShops(category: Category | "", venue: Point | null, signal: AbortSignal, radius = 1000) {
   const queries = venue
-    ? [{ p_lat: venue.lat, p_lng: venue.lng, p_radius_m: 1000 }]
+    ? [{ p_lat: venue.lat, p_lng: venue.lng, p_radius_m: radius }]
     : category ? categories[category].map(p_category => ({ p_category })) : [];
   const groups = await Promise.all(queries.map(async params => {
     const { data, error } = await database().rpc("search_shops", { ...params, p_limit: 200 }).abortSignal(signal);
