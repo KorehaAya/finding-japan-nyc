@@ -768,6 +768,7 @@ export type Database = {
           distance_m: number
           lat: number
           lng: number
+          match_kind: string | null
           match_score: number
           name: string
           place_id: string

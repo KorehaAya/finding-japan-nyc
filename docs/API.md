@@ -51,7 +51,7 @@ const { data, error } = await supabase.rpc("search_shops", {
 ```
 
 **Modes**
-- **Item mode** (any tag or `p_item`): only shops with a matching lead from the last 180 days. Order: match quality → leads over 90 days last → source level → newest → distance.
+- **Item mode** (any tag or `p_item`): first every shop with a matching lead from the last 180 days (`match_kind: "lead"`; order: match quality → leads over 90 days last → source level → newest → distance). Then **places likely to carry it** (`match_kind: "likely"`): approved shops without a lead whose name or why-go text contains a tag or the item words, or whose category equals `p_category`. Likely rows are ordered by name hits, then why-go hits, then category, then distance. In item mode `p_category` is a ranking hint, not a filter, so pass the parsed category from `search-parse`.
 - **Category / browse mode** (no tags, no item): approved shops, nearest first (then popularity, then name).
 
 **Keyword fallback** (F3, AI failed or timed out): call it with `p_item` = her raw words and `p_tags` = her words split on spaces.
@@ -70,7 +70,8 @@ const { data, error } = await supabase.rpc("search_shops", {
 | `popularity_30d` | distinct stamp collectors in 30 days |
 | `why_go` | short tags |
 | `verified`, `claimed` | `claimed` = has a verified owner → show Ask the shop / Find card |
-| `match_score` | 0 in category mode |
+| `match_score` | 0 in category mode; for likely rows: 2 per tag in the name + 1 per tag in why-go + 2 if the item words are in the name + 1 for the category |
+| `match_kind` | `lead` (has a matching lead, `best_sighting` set), `likely` (no lead: show **"No recent sighting · Places likely to carry it"**), `null` in category mode |
 | `best_sighting` | null in category mode, else the object below |
 
 `best_sighting`:
@@ -197,11 +198,11 @@ Then search:
 if (data.mode === "category") {
   rpc("search_shops", { p_category: data.category, p_lat, p_lng });           // tags are []
 } else {
-  rpc("search_shops", { p_tags: data.tags, p_item: data.item_name, p_lat, p_lng }); // leave p_category out
+  rpc("search_shops", { p_tags: data.tags, p_item: data.item_name, p_category: data.category, p_lat, p_lng });
 }
 ```
 
-Use `category` in item mode only for the "no results" offer (PRD F3: "show shops in the same category nearby"): `rpc("search_shops", { p_category: data.category, … })`. Until item leads exist, item searches return 0 shops, so this offer is what she'll see.
+Item results: rows with `match_kind: "lead"` show the lead (source + date); then a section headed **"No recent sighting · Places likely to carry it"** for `match_kind: "likely"` rows (no source or date to show). Until item leads exist, every item search returns only likely places. If an item search returns nothing at all, use the PRD F3 "no results" offers.
 
 **UI rules (PRD F3)**
 - Call it on submit (Enter / search button), not on every keystroke. Answers usually take about 1 s; show tags when they arrive.
