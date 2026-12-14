@@ -115,7 +115,8 @@ Acceptance:
 - Actions: Go, Save, Ask the shop (claimed shops only).
 
 Acceptance:
-- [ ] Hours older than 90 days show "Hours may have changed"; no hours → "Hours not listed · Official site". 2+ recent visitor "Closed" answers show a warning until Aya reviews.
+- [ ] Hours older than 90 days show "Hours may have changed"; no hours → "Hours not listed · Official site · Google Maps".
+- [ ] "View on Google Maps" link on the shop page and event card (Maps URL search by name + address, no key, opens Google Maps; nothing from Google is shown in our app). Go opens directions with the place name + address as destination, so Google lands on the place, not a bare pin. 2+ recent visitor "Closed" answers show a warning until Aya reviews.
 - [ ] Tradition spectrum shows a position, never a numeric score; hidden until a shop has 3+ votes or an admin value.
 - [ ] Ask the shop is hidden (not disabled) for unclaimed shops.
 
